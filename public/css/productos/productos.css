@@ -1,0 +1,27 @@
+
+.subtitles{
+    display: flex;
+width: 232px;
+height: 38px;
+justify-content: start;
+color: #000;
+border: none;
+font-size: 18px;
+font-style: normal;
+font-weight: 600;
+line-height: normal;
+}
+.nones{
+    border: none;
+}
+.check{
+    width: 232px;
+    overflow-x: hidden;
+}
+.li{
+    color: #000;
+font-size: 16px;
+font-style: normal;
+font-weight: 400;
+line-height: normal;
+}
