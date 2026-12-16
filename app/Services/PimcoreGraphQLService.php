@@ -138,69 +138,6 @@ class PimcoreGraphQLService
         return $query;
     }
 
-    public function getInspirationalImage(string $familyName, string $productName): ?string
-    {
-        if (!$familyName || !$productName) {
-            return null;
-        }
-
-        try {
-            foreach ($this->documentPathVariants($familyName, $productName, 'IMAGENES') as $basePath) {
-                $imageUrl = $this->firstImageUrlFromAssetPath($basePath);
-                if ($imageUrl) {
-                    return $imageUrl;
-                }
-            }
-
-            $productNameVariants = $this->pathSegmentVariants($productName);
-
-            foreach ($this->pathSegmentVariants($familyName) as $familyVariant) {
-                $edges = $this->getAssetListing("/IDEA/Documentos/{$familyVariant}/");
-                $imageUrl = $this->findImageInEdgesByProductVariants($edges, $familyName, $productNameVariants);
-                if ($imageUrl) {
-                    return $imageUrl;
-                }
-            }
-
-            return null;
-
-        } catch (\Exception) {
-            return null;
-        }
-    }
-
-    private function findImageInEdgesByProductVariants(array $edges, string $familyName, array $productNameVariants): ?string
-    {
-        foreach ($productNameVariants as $productVariant) {
-            $targetPath = $this->normalizePimcorePath("/IDEA/Documentos/{$familyName}/{$productVariant}/IMAGENES/");
-            $images = [];
-
-            foreach ($edges as $edge) {
-                $node = $edge['node'] ?? [];
-                $fullpath = $node['fullpath'] ?? null;
-                $filename = urldecode($node['filename'] ?? basename((string) $fullpath));
-                $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
-                if (!$fullpath || !in_array($ext, ['webp', 'jpg', 'jpeg', 'png'], true)) {
-                    continue;
-                }
-
-                if (!str_starts_with($this->normalizePimcorePath($fullpath), $targetPath)) {
-                    continue;
-                }
-
-                $images[] = ['fullpath' => $fullpath, 'filename' => $filename];
-            }
-
-            if ($images) {
-                usort($images, fn ($a, $b) => strnatcasecmp($a['filename'], $b['filename']));
-                return $this->buildImageUrl($images[0]['fullpath']);
-            }
-        }
-
-        return null;
-    }
-
     public function getProductDocuments(string $familyName, string $productName): array
     {
         $empty = ['catalog_url' => null, 'cad_url' => null, 'photometric_url' => null];
@@ -278,104 +215,184 @@ class PimcoreGraphQLService
         return implode('/', $encodedParts);
     }
 
-    private function documentPathVariants(string $familyName, string $productName, string $folderName): array
+    public function getCarpetasDeFamilias(): array
     {
-        $paths = [];
+        try {
+            $response = Http::timeout(60)->withHeaders([
+                'X-API-Key' => $this->apiKey,
+                'Content-Type' => 'application/json',
+            ])->post($this->endpoint, [
+                'query' => '{ getObjectFolder(fullpath: "/IDEA/Productos") { children { __typename ... on object_folder { key } } } }',
+            ]);
 
-        foreach ($this->pathSegmentVariants($familyName) as $familyVariant) {
-            foreach ($this->pathSegmentVariants($productName) as $productVariant) {
-                $paths[] = "/IDEA/Documentos/{$familyVariant}/{$productVariant}/{$folderName}/";
+            return collect($response->json('data.getObjectFolder.children') ?? [])
+                ->where('__typename', 'object_folder')
+                ->pluck('key')
+                ->filter()
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            Log::warning('No se pudieron leer las carpetas de familias de Pimcore', ['error' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    public function estadoPublicacion(array $pimcoreIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $pimcoreIds))));
+        $estados = [];
+
+        foreach (array_chunk($ids, 50) as $chunk) {
+            try {
+                $partes = [];
+
+                foreach ($chunk as $i => $id) {
+                    $partes[] = "p{$i}: getProduct(id: {$id}) { published }";
+                }
+
+                $response = Http::timeout(120)->withHeaders([
+                    'X-API-Key' => $this->apiKey,
+                    'Content-Type' => 'application/json',
+                ])->post($this->endpoint, [
+                    'query' => '{ '.implode(' ', $partes).' }',
+                ]);
+
+                $data = $response->successful() ? $response->json('data') : null;
+
+                if (!is_array($data)) {
+                    continue;
+                }
+
+                foreach ($chunk as $i => $id) {
+                    if (!array_key_exists("p{$i}", $data)) {
+                        continue;
+                    }
+
+                    $nodo = $data["p{$i}"];
+
+                    $estados[(string) $id] = match (true) {
+                        $nodo === null => 'eliminado',
+                        !empty($nodo['published']) => 'publicado',
+                        default => 'despublicado',
+                    };
+                }
+            } catch (\Throwable $e) {
+                Log::warning('No se pudo consultar el estado de publicación en Pimcore', [
+                    'ids' => $chunk,
+                    'error' => $e->getMessage(),
+                ]);
             }
         }
 
-        return array_values(array_unique($paths));
+        return $estados;
     }
 
-    private function pathSegmentVariants(string $segment): array
+    public function getContextGalleryImage(?array $contextGallery): ?string
     {
-        $decoded = urldecode($segment);
-        $normalized = $this->normalizePimcorePathSegment($decoded);
+        foreach ($contextGallery ?? [] as $item) {
+            $fullpath = $item['image']['fullpath'] ?? null;
 
-        $variants = [
-            $segment,
-            $decoded,
-            $normalized,
-            rawurlencode($decoded),
-            rawurlencode($normalized),
-        ];
-
-        $withoutVersion = trim((string) preg_replace('/\s+\d+\.\d+/', '', $normalized));
-        if ($withoutVersion && $withoutVersion !== $normalized) {
-            $variants[] = $withoutVersion;
-            $variants[] = rawurlencode($withoutVersion);
-        }
-
-        return array_values(array_unique(array_filter($variants, fn ($variant) => $variant !== '')));
-    }
-
-    private function normalizePimcorePathSegment(string $segment): string
-    {
-        $segment = urldecode($segment);
-        $segment = preg_replace('/[\x{00A0}\s]+/u', ' ', $segment) ?? $segment;
-
-        return trim($segment);
-    }
-
-    private function normalizePimcorePath(string $path): string
-    {
-        $path = urldecode($path);
-        $path = preg_replace('/[\x{00A0}\s]+/u', ' ', $path) ?? $path;
-
-        return trim($path);
-    }
-
-    private function getAssetListing(string $basePath): array
-    {
-        $filterData = ['path' => ['$like' => $basePath . '%']];
-        $filterJson = json_encode($filterData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $filterEscaped = str_replace('"', '\\"', $filterJson);
-
-        $query = '{ getAssetListing(filter: "' . $filterEscaped . '") { edges { node { ... on asset { fullpath filename } } } } }';
-
-        $response = Http::withHeaders([
-            'X-API-Key' => $this->apiKey,
-            'Content-Type' => 'application/json',
-        ])->post($this->endpoint, ['query' => $query]);
-
-        if ($response->failed()) {
-            return [];
-        }
-
-        return $response->json()['data']['getAssetListing']['edges'] ?? [];
-    }
-
-    private function firstImageUrlFromAssetPath(string $basePath): ?string
-    {
-        $images = [];
-
-        foreach ($this->getAssetListing($basePath) as $edge) {
-            $node = $edge['node'] ?? [];
-            $fullpath = $node['fullpath'] ?? null;
-            $filename = urldecode($node['filename'] ?? basename((string) $fullpath));
-            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
-            if (!$fullpath || !in_array($ext, ['webp', 'jpg', 'jpeg', 'png'], true)) {
+            if (!$fullpath) {
                 continue;
             }
 
-            $images[] = [
-                'fullpath' => $fullpath,
-                'filename' => $filename,
-            ];
+            $ext = strtolower(pathinfo(urldecode($fullpath), PATHINFO_EXTENSION));
+
+            if (in_array($ext, ['webp', 'jpg', 'jpeg', 'png'], true)) {
+                return $this->buildImageUrl($fullpath);
+            }
+
+            $copiaLocal = $this->guardarAssetSinExtension($item['image']['id'] ?? null);
+
+            if ($copiaLocal) {
+                return $copiaLocal;
+            }
         }
 
-        if (!$images) {
+        return null;
+    }
+
+    private function guardarAssetSinExtension($assetId): ?string
+    {
+        if (!$assetId || !ctype_digit((string) $assetId)) {
             return null;
         }
 
-        usort($images, fn ($a, $b) => strnatcasecmp($a['filename'], $b['filename']));
+        try {
+            $info = $this->consultarAsset((int) $assetId, 'type mimetype modificationDate');
 
-        return $this->buildImageUrl($images[0]['fullpath']);
+            if (($info['type'] ?? null) !== 'image') {
+                return null;
+            }
+
+            $carpeta = 'pimcore-assets';
+            $directorio = public_path($carpeta);
+            $base = $assetId.'-'.($info['modificationDate'] ?? '0');
+
+            $existente = glob($directorio.'/'.$base.'.*') ?: [];
+
+            if ($existente) {
+                return '/'.$carpeta.'/'.basename($existente[0]);
+            }
+
+            $contenido = base64_decode((string) ($this->consultarAsset((int) $assetId, 'data')['data'] ?? ''), true);
+
+            if (!$contenido) {
+                return null;
+            }
+
+            $ext = $this->extensionPorContenido($contenido) ?? [
+                'image/webp' => 'webp',
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+            ][$info['mimetype'] ?? ''] ?? null;
+
+            if (!$ext) {
+                return null;
+            }
+
+            if (!is_dir($directorio)) {
+                mkdir($directorio, 0755, true);
+            }
+
+            foreach (glob($directorio.'/'.$assetId.'-*') ?: [] as $anterior) {
+                @unlink($anterior);
+            }
+
+            file_put_contents($directorio.'/'.$base.'.'.$ext, $contenido);
+
+            return '/'.$carpeta.'/'.$base.'.'.$ext;
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo guardar el asset sin extensión de Pimcore', [
+                'asset_id' => $assetId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    private function consultarAsset(int $assetId, string $campos): array
+    {
+        $response = Http::timeout(120)->withHeaders([
+            'X-API-Key' => $this->apiKey,
+            'Content-Type' => 'application/json',
+        ])->post($this->endpoint, [
+            'query' => '{ getAsset(id: '.$assetId.') { '.$campos.' } }',
+        ]);
+
+        return $response->json('data.getAsset') ?? [];
+    }
+
+    private function extensionPorContenido(string $contenido): ?string
+    {
+        return match (true) {
+            str_starts_with($contenido, "\xFF\xD8\xFF") => 'jpg',
+            str_starts_with($contenido, "\x89PNG") => 'png',
+            substr($contenido, 0, 4) === 'RIFF' && substr($contenido, 8, 4) === 'WEBP' => 'webp',
+            default => null,
+        };
     }
 
     public function buildImageUrl(?string $fullpath): ?string
@@ -419,6 +436,7 @@ class PimcoreGraphQLService
                         creationDate
                         creationDate1
                         current
+                        criValue
                         cutOut
                         dateOfNextEntry
                         dimensions
@@ -513,6 +531,16 @@ class PimcoreGraphQLService
                                 filename
                             }
                         }
+                        fluxGallery {
+                            image {
+                                fullpath
+                            }
+                        }
+                        luxToDistanceGallery {
+                            image {
+                                fullpath
+                            }
+                        }
                         family {
                             ... on object_Family {
                                 name
@@ -520,6 +548,30 @@ class PimcoreGraphQLService
                         }
                         accesories {
                             ... on object_Accesory {
+                                code
+                                name
+                                color
+                                dimensions
+                                accesoryCategory
+                                use
+                                condition
+                                control
+                                mainImage {
+                                    fullpath
+                                }
+                                twoDImage {
+                                    fullpath
+                                }
+                                sticker {
+                                    ... on asset {
+                                        fullpath
+                                    }
+                                }
+                                installationInstructions {
+                                    ... on asset {
+                                        fullpath
+                                    }
+                                }
                                 parent {
                                     ... on object_Accesory {
                                         mainImage {

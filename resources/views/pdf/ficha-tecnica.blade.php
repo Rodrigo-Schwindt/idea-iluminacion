@@ -5,7 +5,7 @@
     <title>Ficha Técnica - {{ $parentName ?? $familyName }}</title>
     <style>
         @page {
-            margin: 15mm 12mm 32mm 12mm;
+            margin: 24mm 12mm 30mm 12mm;
         }
         body {
             font-family: Helvetica, Arial, sans-serif;
@@ -13,309 +13,430 @@
             color: #000;
             margin: 0;
             padding: 0;
-            line-height: 1.3;
+            line-height: 1.25;
         }
         table {
             border-collapse: collapse;
         }
-        .header-table {
-            width: 100%;
-            margin-bottom: 2px;
-        }
-        .header-table td {
-            vertical-align: bottom;
+        td {
             padding: 0;
-        }
-        .family-name {
-            font-size: 26px;
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-        .logo-cell {
-            text-align: right;
-        }
-        .logo-cell img {
-            height: 28px;
-        }
-        .parent-name {
-            font-size: 13px;
-            font-weight: normal;
-            margin: 3px 0 12px 0;
-            letter-spacing: 1px;
-        }
-        .content-table {
-            width: 100%;
-            margin-bottom: 10px;
-        }
-        .content-table td {
             vertical-align: top;
-            padding: 0;
         }
-        .main-image-cell {
-            width: 48%;
-            padding-right: 10px;
+        .logo-fijo {
+            position: fixed;
+            top: -14mm;
+            right: 0;
         }
-        .main-image-cell img {
-            width: auto;
-            max-width: 300px;
-            height: 220px;
-        }
-        .right-col {
-            width: 52%;
-        }
-        .section-title {
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            border-bottom: 1px solid #000;
-            padding-bottom: 3px;
-            margin-bottom: 8px;
-             
-        }
-        .dim-images img {
-            max-width: 100%;
-            max-height: 120px;
-        }
-        .desc-text {
+        .barra {
+            background: #000;
+            color: #fff;
             font-size: 10px;
-            line-height: 1.4;
-            margin-top: 4px;
+            padding: 3px 4px;
+            line-height: 1.2;
         }
-        .info-section-title {
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            border-bottom: 1px solid #000;
-            padding: 3px 0;
-            margin: 8px 0 0 0;
-        }
-        .tech-table {
+        .top {
             width: 100%;
-            margin-bottom: 2px;
         }
-        .tech-table td {
+        .c-producto {
+            width: 250px;
+        }
+        .c-iconos {
+            width: 58px;
             text-align: center;
+            padding-top: 2px;
+        }
+        .c-dimensiones {
+            width: 210px;
+            padding-right: 30px;
+        }
+        .titulo {
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #000;
+        }
+        .subtitulo {
+            font-size: 12px;
+            text-align: right;
+            padding-top: 6px;
+            min-height: 14px;
+        }
+        .imagen-producto {
+            width: 250px;
+            height: 175px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .icono {
+            margin: 0 auto 22px auto;
+        }
+        .icono-texto {
+            width: 28px;
+            height: 28px;
+            background: #000;
+            color: #fff;
+            font-size: 7px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .imagen-dimensiones {
+            width: 210px;
+            height: 175px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .caracteristicas {
+            font-size: 13px;
+            line-height: 1.25;
+            padding-top: 14px;
+        }
+        .data-barra {
+            margin-top: 26px;
+        }
+        .data {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px 0;
+            margin: 0 -10px;
+        }
+        .data th {
             font-size: 9px;
-            padding: 3px 2px;
-        }
-        .tech-label {
             font-weight: bold;
-            border-bottom: 1px solid #ccc;
+            text-align: left;
+            padding: 8px 0 2px 0;
+            border-bottom: 1px solid #000;
         }
-        .general-table {
-            width: 100%;
-            margin-bottom: 2px;
+        .data td {
+            font-size: 9px;
+            padding: 7px 0 1px 0;
+            border-bottom: 1px solid #000;
+            vertical-align: bottom;
         }
-        .general-table td {
-            font-size: 10px;
-            padding: 2px 4px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-        .general-label {
-            font-weight: bold;
-            width: 35%;
-        }
-        .products-table {
-            width: 100%;
-            margin-top: 4px;
-            page-break-inside: auto;
-        }
-        .products-table thead {
-            display: table-header-group;
-        }
-        .products-table tbody {
-            display: table-row-group;
-        }
-        .products-table tr {
+        .info {
+            margin-top: 34px;
             page-break-inside: avoid;
-            page-break-after: auto;
         }
-        .products-table th {
-            font-size: 8px;
+        .info-titulo {
+            font-size: 10px;
+            letter-spacing: 0.3px;
+            padding-bottom: 1px;
+        }
+        .info-tabla {
+            width: 100%;
+            border-top: 1.5px solid #000;
+        }
+        .info-tabla td {
+            border-bottom: 1.5px solid #000;
+            font-size: 9px;
+            padding: 2px 5px 1px 5px;
+            height: 12px;
+        }
+        .info-label {
+            width: 52%;
+            text-align: right;
+            font-weight: bold;
+            border-right: 1px solid #000;
+        }
+        .info-general {
+            margin-top: 10px;
+        }
+        .fotometrias {
+            width: 100%;
+        }
+        .fotometrias > tr > td,
+        .fotometrias > tbody > tr > td {
+            width: 50%;
+            padding: 0 14px 40px 0;
+        }
+        .fotometrias tr {
+            page-break-inside: avoid;
+        }
+        .f-titulo {
+            font-size: 17px;
+            font-weight: bold;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #000;
+        }
+        .f-subtitulo {
+            font-size: 11px;
+            text-align: right;
+            padding: 5px 0 12px 0;
+        }
+        .f-paneles {
+            width: 100%;
+        }
+        .f-paneles td {
+            width: 50%;
+            padding-right: 8px;
+        }
+        .f-paneles .barra {
+            font-size: 7.5px;
+            padding: 2px 3px;
+        }
+        .f-imagen {
+            height: 215px;
+            text-align: center;
+            vertical-align: top;
+            padding-top: 6px;
+        }
+        .acc-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 6px 0 14px 0;
+        }
+        .acc-table {
+            width: 100%;
+        }
+        .acc-table td {
+            width: 33.33%;
+            vertical-align: top;
+            padding: 0 10px 22px 0;
+        }
+        .acc-table tr {
+            page-break-inside: avoid;
+        }
+        .acc-code {
+            font-size: 13px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 4px;
+        }
+        .acc-name {
+            font-size: 7px;
             font-weight: bold;
             letter-spacing: 1.5px;
-            padding: 4px 2px;
-            text-align: left;
-            border-bottom: 1px solid #000;
-            background-color: #f5f5f5;
+            text-transform: uppercase;
+            margin: 6px 0 8px 0;
+            min-height: 18px;
         }
-        .products-table td {
-            font-size: 9px;
-            padding: 3px 2px;
-            border-bottom: 1px solid #e0e0e0;
+        .acc-image-box {
+            height: 170px;
+            text-align: center;
+            vertical-align: middle;
         }
-        .surface-icon {
-            margin-top: 8px;
-            margin-bottom: 4px;
-        }
-        .surface-icon img {
-            height: 22px;
-        }
-        .footer-area {
+        .pie {
             position: fixed;
             bottom: -24mm;
             left: 0;
             right: 0;
-            height: 20mm;
-            padding: 0 12mm;
+            height: 18mm;
+            border-top: 1px solid #000;
+            padding-top: 5px;
         }
-        .footer-line {
-            border-top: 2px solid #000;
-            padding-top: 4px;
-        }
-        .footer-table {
+        .pie-tabla {
             width: 100%;
         }
-        .footer-table td {
-            font-size: 8px;
-            color: #333;
-            vertical-align: top;
-            padding: 0;
+        .pie-tabla td {
+            font-size: 7px;
+            color: #000;
+            line-height: 1.35;
         }
-        .footer-left {
-            text-align: left;
-            width: 22%;
-            font-size: .5rem;
+        .pie-izquierda {
+            width: 24%;
         }
-        .footer-center {
-            text-align: center;
+        .pie-centro {
             width: 56%;
-            font-size: 5.5px;
-            line-height: 1.3;
-            font-size: .5rem;
         }
-        .footer-right {
+        .pie-derecha {
+            width: 20%;
             text-align: right;
-            width: 22%;
-            font-size: .5rem;
+            padding-top: 6px;
         }
     </style>
 </head>
 <body>
-
-    <table class="header-table">
-        <tr>
-            <td>
-                <div class="family-name">{{ strtoupper($familyName ?? '') }}</div>
-            </td>
-            <td class="logo-cell">
-                @if($logoBase64)
-                    <img src="{{ $logoBase64 }}" style="filter: brightness(0);">
-                @endif
-            </td>
-        </tr>
-    </table>
-
-    <div class="parent-name">{{ strtoupper($parentName ?? '') }}</div>
-
-    <table class="content-table">
-        <tr>
-            <td class="main-image-cell">
-                @if($mainImage)
-                    <img src="{{ $mainImage }}">
-                @endif
-            </td>
-            <td class="right-col">
-                <div class="section-title">D I M E N S I O N E S</div>
-                <div class="dim-images">
-                    @if($lightDiagramUrl)
-                    <img src="{{ $lightDiagramUrl }}">
-                    @endif
-                    @if($twoDImageUrl)
-                    <img src="{{ $twoDImageUrl }}">
-                    @endif
-                        @if($surfaceIconUrl)
-    <div class="surface-icon">
-        <img src="{{ $surfaceIconUrl }}">
-    </div>
+    @if($logo)
+        <div class="logo-fijo">
+            <img src="{{ $logo['src'] }}" width="{{ $logo['ancho'] }}" height="{{ $logo['alto'] }}">
+        </div>
     @endif
-                </div>
 
-                <div class="section-title" style="margin-top: 8px;">D E S C R I P C I Ó N</div>
-                <div class="desc-text">
-                    {!! nl2br(e($description)) !!}
-                </div>
+    <div class="pie">
+        <table class="pie-tabla">
+            <tr>
+                <td class="pie-izquierda">
+                    Tel. +54 1147093003<br>
+                    Web www.ideailuminacion.com.ar
+                </td>
+                <td class="pie-centro">
+                    IDEA se reserva el derecho de modificar las especificaciones técnicas de sus productos, que sirvan
+                    para su mejora o correspondan a variaciones de las disposiciones legales. Para comprobar la
+                    información actualizada visite nuestra página web www.ideailuminacion.com.ar
+                </td>
+                <td class="pie-derecha">
+                    {{ date('d-m-Y') }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="top">
+        <tr>
+            <td class="c-producto">
+                <div class="titulo">{{ $titulo }}</div>
+                <div class="subtitulo">{{ $subtitulo }}</div>
+                <table><tr><td class="imagen-producto">
+                    @if($mainImage)
+                        <img src="{{ $mainImage['src'] }}" width="{{ $mainImage['ancho'] }}" height="{{ $mainImage['alto'] }}">
+                    @endif
+                </td></tr></table>
+            </td>
+            <td class="c-iconos">
+                @foreach($iconos as $icono)
+                    @if(isset($icono['texto']))
+                        <table class="icono"><tr><td class="icono-texto">{{ $icono['texto'] }}</td></tr></table>
+                    @else
+                        <div class="icono">
+                            <img src="{{ $icono['imagen']['src'] }}" width="{{ $icono['imagen']['ancho'] }}" height="{{ $icono['imagen']['alto'] }}">
+                        </div>
+                    @endif
+                @endforeach
+            </td>
+            <td class="c-dimensiones">
+                <div class="barra">Dimensiones</div>
+                <table><tr><td class="imagen-dimensiones">
+                    @if($twoDImage)
+                        <img src="{{ $twoDImage['src'] }}" width="{{ $twoDImage['ancho'] }}" height="{{ $twoDImage['alto'] }}">
+                    @endif
+                </td></tr></table>
+            </td>
+            <td>
+                <div class="barra">Características</div>
+                <div class="caracteristicas">{!! nl2br(e($description)) !!}</div>
             </td>
         </tr>
-    </table>
-
-<div class="info-section-title">INFORMACIÓN &nbsp; TÉCNICA</div>
-    <table class="general-table">
-        @foreach($tecnica as $label => $value)
-        <tr>
-            <td class="general-label">{{ $label }}</td>
-            <td>{{ $value ?: '-' }}</td>
-        </tr>
-        @endforeach
-    </table>
-
-    <div class="info-section-title">INFORMACIÓN &nbsp; GENERAL</div>
-    <table class="general-table">
-        @foreach($general as $label => $value)
-        <tr>
-            <td class="general-label">{{ $label }}</td>
-            <td>{{ $value ?: '-' }}</td>
-        </tr>
-        @endforeach
     </table>
 
     @if($children->count() > 0)
-    <table class="products-table">
-        <thead>
-            <tr>
-                <th>LED</th>
-                <th>POTENCIA</th>
-                <th>ÁNGULO</th>
-                <th>COLOR (K)</th>
-                <th>FLUJO</th>
-                <th>EFICIENCIA</th>
-                <th>DIM</th>
-                <th>DRIVER</th>
-                <th>ARTÍCULO</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($children as $child)
-                @php
-                    $cd = $child->pimcore_data ?? [];
-                @endphp
+        <div class="barra data-barra">Data</div>
+        <table class="data">
+            <thead>
                 <tr>
-                    <td>{{ $cd['Tech'] ?? '' }}</td>
-                    <td>{{ isset($cd['power']) ? $cd['power'] . 'W' : '' }}</td>
-                    <td>{{ $cd['angle'] ?? '' }}</td>
-                    <td>{{ $cd['colorK'] ?? '' }}</td>
-                    <td>{{ isset($cd['flux']) ? $cd['flux'] . ' lm' : '' }}</td>
-                    <td>{{ isset($cd['lmW']) ? $cd['lmW'] . ' lm/W' : '' }}</td>
-                    <td>{{ $cd['control'] ?? '' }}</td>
-                    <td>{{ isset($cd['driverBrand']) ? $cd['driverBrand'] . ' ' . ($cd['driverModel'] ?? '') : '' }}</td>
-                    <td>{{ $cd['code'] ?? $child->code ?? '' }}</td>
+                    <th>LED</th>
+                    <th>Potencia</th>
+                    <th>Ángulo</th>
+                    <th>Color (K)</th>
+                    <th>Flujo</th>
+                    <th>Eficiencia</th>
+                    <th>DIM.</th>
+                    <th>Driver</th>
+                    <th>Artículo</th>
                 </tr>
-            @endforeach
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach($children as $child)
+                    @php
+                        $cd = $child->pimcore_data ?? [];
+                        $kelvin = trim((string) ($cd['colorK'] ?? ''));
+                    @endphp
+                    <tr>
+                        <td>{{ $cd['Tech'] ?? '-' }}</td>
+                        <td>{{ !empty($cd['power']) ? $cd['power'] . 'W' : '-' }}</td>
+                        <td>{{ $cd['angle'] ?? '-' }}</td>
+                        <td>{{ $kelvin !== '' ? (is_numeric($kelvin) ? $kelvin . 'K' : $kelvin) : '-' }}</td>
+                        <td>{{ $cd['flux'] ?? '-' }}</td>
+                        <td>{{ !empty($cd['lmW']) ? $cd['lmW'] . ' lm/W' : '-' }}</td>
+                        <td>{{ $child->dim_value ?: '-' }}</td>
+                        <td>{{ $child->driver_format ? ucfirst(mb_strtolower($child->driver_format)) : '-' }}</td>
+                        <td>{{ $cd['code'] ?? $child->code ?? '' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     @endif
 
-
-
-    <div class="footer-area">
-        <div class="footer-line">
-            <table class="footer-table">
+    <div class="info">
+        <div class="info-titulo">INFORMACIÓN TÉCNICA</div>
+        <table class="info-tabla">
+            @foreach($tecnica as $label => $value)
                 <tr>
-                    <td class="footer-left">
-                        www.ideailuminacion.com.ar
-                    </td>
-                    <td class="footer-center">
-                        IDEA se reserva el derecho de modificar las especificaciones técnicas de sus productos, que
-                        sirvan para su mejora o correspondan a variaciones de las disposiciones legales. Para
-                        comprobar la información actualizada visite nuestra página web www.ideailuminacion.com.ar
-                    </td>
-                    <td class="footer-right">
-                        {{ date('d-m-Y') }}
-                    </td>
+                    <td class="info-label">{{ $label }}</td>
+                    <td>{{ $value }}</td>
                 </tr>
-            </table>
-        </div>
+            @endforeach
+        </table>
+
+        <div class="info-titulo info-general">INFORMACIÓN GENERAL</div>
+        <table class="info-tabla">
+            @foreach($general as $label => $value)
+                <tr>
+                    <td class="info-label">{{ $label }}</td>
+                    <td>{{ $value }}</td>
+                </tr>
+            @endforeach
+        </table>
     </div>
+
+    @if($fotometrias->isNotEmpty())
+        <div style="page-break-before: always;"></div>
+
+        <table class="fotometrias">
+            @foreach($fotometrias->chunk(2) as $fila)
+                <tr>
+                    @foreach($fila as $bloque)
+                        <td>
+                            <div class="f-titulo">{{ $titulo }}</div>
+                            <div class="f-subtitulo">{{ $subtitulo }} @if($bloque['kelvin'])<strong>{{ $bloque['kelvin'] }}</strong>@endif</div>
+                            @php
+                                $paneles = array_filter([
+                                    'Proyección de luz a distancia' => $bloque['lux'],
+                                    'Distribución de intensidad lumínica' => $bloque['flux'],
+                                ]);
+                            @endphp
+                            <table class="f-paneles">
+                                <tr>
+                                    @foreach($paneles as $etiqueta => $imagen)
+                                        <td>
+                                            <div class="barra">{{ $etiqueta }}</div>
+                                            <div class="f-imagen">
+                                                <img src="{{ $imagen['src'] }}" width="{{ $imagen['ancho'] }}" height="{{ $imagen['alto'] }}">
+                                            </div>
+                                        </td>
+                                    @endforeach
+                                    @if(count($paneles) < 2)
+                                        <td></td>
+                                    @endif
+                                </tr>
+                            </table>
+                        </td>
+                    @endforeach
+                    @if($fila->count() < 2)
+                        <td></td>
+                    @endif
+                </tr>
+            @endforeach
+        </table>
+    @endif
+
+    @if($accesorios->isNotEmpty())
+        <div style="page-break-before: always;"></div>
+
+        <div class="f-titulo">{{ $titulo }}</div>
+        <div class="f-subtitulo">{{ $subtitulo }}</div>
+
+        <div class="acc-title">Accesorios</div>
+
+        <table class="acc-table">
+            @foreach($accesorios->chunk(3) as $fila)
+            <tr>
+                @foreach($fila as $accesorio)
+                <td>
+                    <div class="acc-code">{{ $accesorio['codigo'] ?: '-' }}</div>
+                    <div class="acc-name">{{ $accesorio['nombre'] }}</div>
+                    <table style="width: 100%;"><tr><td class="acc-image-box">
+                        @if($accesorio['imagen'])
+                            <img src="{{ $accesorio['imagen']['src'] }}" width="{{ $accesorio['imagen']['ancho'] }}" height="{{ $accesorio['imagen']['alto'] }}">
+                        @endif
+                    </td></tr></table>
+                </td>
+                @endforeach
+                @for($i = $fila->count(); $i < 3; $i++)
+                <td></td>
+                @endfor
+            </tr>
+            @endforeach
+        </table>
+    @endif
 
 </body>
 </html>

@@ -51,13 +51,17 @@
             <div class="col-md-6">
               <div class="form-group-modern">
                 <label class="form-label">Imagen</label>
-                <input type="file" name="sections[{{ $index }}][img1]" class="form-control" accept="image/*">
-                <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, WEBM · Máx. 20 MB</p>
+                <input type="file" name="sections[{{ $index }}][img1]" class="form-control" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.wmv,.mpg,.mpeg,.3gp">
+                <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, MOV, WEBM · Máx. 50 MB</p>
               </div>
 
               @if ($section->img1)
                 <div class="image-preview-card">
-                  <img src="{{ asset($section->img1) }}" class="preview-img" alt="Preview banner">
+                  @if (\App\Support\Media::isVideo($section->img1))
+                  <video src="{{ \App\Support\Media::url($section->img1) }}#t=0.1" class="preview-img" muted playsinline controls preload="metadata"></video>
+                  @else
+                  <img src="{{ \App\Support\Media::url($section->img1) }}" class="preview-img" alt="Preview banner">
+                  @endif
                 </div>
               @endif
             </div>
@@ -92,12 +96,16 @@
         <div class="col-md-6">
           <div class="form-group-modern">
             <label class="form-label">Imagen</label>
-            <input type="file" name="sections[fixed_4][img1]" class="form-control" accept="image/*">
-            <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, WEBM · Máx. 20 MB</p>
+            <input type="file" name="sections[fixed_4][img1]" class="form-control" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.wmv,.mpg,.mpeg,.3gp">
+            <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, MOV, WEBM · Máx. 50 MB</p>
           </div>
           @if ($section4->img1)
             <div class="image-preview-card">
-              <img src="{{ asset($section4->img1) }}" class="preview-img" alt="Preview inspiracion">
+              @if (\App\Support\Media::isVideo($section4->img1))
+                  <video src="{{ \App\Support\Media::url($section4->img1) }}#t=0.1" class="preview-img" muted playsinline controls preload="metadata"></video>
+                  @else
+                  <img src="{{ \App\Support\Media::url($section4->img1) }}" class="preview-img" alt="Preview inspiracion">
+                  @endif
             </div>
           @endif
         </div>
@@ -134,12 +142,16 @@
         <div class="col-md-6">
           <div class="form-group-modern">
             <label class="form-label">Imagen</label>
-            <input type="file" name="sections[fixed_5][img1]" class="form-control" accept="image/*">
-            <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, WEBM · Máx. 20 MB</p>
+            <input type="file" name="sections[fixed_5][img1]" class="form-control" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.wmv,.mpg,.mpeg,.3gp">
+            <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, MOV, WEBM · Máx. 50 MB</p>
           </div>
           @if ($section5->img1)
             <div class="image-preview-card">
-              <img src="{{ asset($section5->img1) }}" class="preview-img" alt="Preview proyectos">
+              @if (\App\Support\Media::isVideo($section5->img1))
+                  <video src="{{ \App\Support\Media::url($section5->img1) }}#t=0.1" class="preview-img" muted playsinline controls preload="metadata"></video>
+                  @else
+                  <img src="{{ \App\Support\Media::url($section5->img1) }}" class="preview-img" alt="Preview proyectos">
+                  @endif
             </div>
           @endif
         </div>
@@ -358,8 +370,8 @@
             <div class="col-md-6">
               <div class="form-group-modern">
                 <label class="form-label">Imagen</label>
-                <input type="file" name="sections[${nextIndex}][img1]" class="form-control" accept="image/*">
-                <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, WEBM · Máx. 20 MB</p>
+                <input type="file" name="sections[${nextIndex}][img1]" class="form-control" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.wmv,.mpg,.mpeg,.3gp">
+                <p class="upload-hint">Tamaño recomendado: 1366×505 px · Formatos: JPG, PNG, WEBP, MP4, MOV, WEBM · Máx. 50 MB</p>
               </div>
             </div>
           </div>

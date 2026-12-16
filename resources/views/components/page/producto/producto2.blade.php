@@ -1,5 +1,5 @@
 
-<div class="row bg-gray-1 prod2-hero-wrap overflow-hidden" >
+<div class="prod2-hero-wrap overflow-hidden">
   @include('components.page.producto.hero')
 </div>
 <style>
@@ -36,6 +36,7 @@
     @include('partials.product-downloads')
   </div>
   <div class="">
+    @include('components.page.proyectos-producto')
     @include('components.page.articulos')
   </div>
   <div class="pt-[72px] mb-[16px]">

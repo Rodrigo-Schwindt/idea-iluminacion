@@ -4,6 +4,28 @@
 <div class="flex max-[770px]:flex-col py-5 fade-in px-6">
 
   <div class="products-sidebar">
+    @isset($grupo)
+      <nav class="mt-[60px] mb-3 text-[13px] leading-relaxed text-[#757575]" aria-label="Ruta de navegación">
+        @foreach($migas as $miga)
+          @if($miga['url'])
+            <a href="{{ $miga['url'] }}" class="text-[#757575] no-underline hover:text-[#BC6935]">{{ $miga['titulo'] }}</a>
+            <span class="mx-1">›</span>
+          @else
+            <span class="text-black">{{ $miga['titulo'] }}</span>
+          @endif
+        @endforeach
+      </nav>
+      <h4 class="mb-4 text-black text-[20px] font-semibold leading-normal">{{ mb_strtoupper($grupo->display_title) }}</h4>
+      <a href="{{ $migas[$migas->count() - 2]['url'] }}" class="inline-flex items-center gap-2 mb-6 text-[14px] text-[#BC6935] no-underline hover:opacity-70">
+        <span aria-hidden="true">←</span> Volver
+      </a>
+      @if(!empty($grupoFiltrado))
+        <p class="mb-6 text-[13px] text-[#757575]">
+          Mostrando solo los resultados de tu búsqueda.
+          <a href="{{ $urlGrupoSinFiltros }}" class="text-[#BC6935] no-underline hover:opacity-70">Ver todos</a>
+        </p>
+      @endif
+    @else
     <div class="flex justify-between items-center">
       <h4 class="mb-5 text-black mt-[60px] text-[20px] font-semibold leading-normal">PRODUCTOS</h4>
       <button class="filter-toggle-btn" id="filter-toggle-btn" type="button">
@@ -14,6 +36,7 @@
     <div id="filter-form-wrapper">
       @include('partials.products-filters', ['filters' => $filters, 'showParents' => $showParents, 'hasFilters' => $hasFilters])
     </div>
+    @endisset
   </div>
 
   <div class="products-content" style="align-content: flex-start;">
@@ -983,9 +1006,32 @@
     if (!row || !tagsWrap) return;
 
     const checked = Array.from(document.querySelectorAll('.filter-checkbox:checked'));
-    row.classList.toggle('is-visible', checked.length > 0);
+    const buscarInput = document.getElementById('buscar-input');
+    const busqueda = buscarInput ? buscarInput.value.trim() : '';
+    row.classList.toggle('is-visible', checked.length > 0 || busqueda !== '');
 
     tagsWrap.innerHTML = '';
+
+    if (busqueda !== '') {
+      const tag = document.createElement('span');
+      tag.className = 'filter-tag';
+      tag.appendChild(document.createTextNode('Búsqueda: ' + busqueda));
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'filter-tag-remove';
+      removeBtn.setAttribute('aria-label', 'Quitar búsqueda');
+      removeBtn.textContent = '×';
+      removeBtn.addEventListener('click', function () {
+        buscarInput.value = '';
+        currentPage = 1;
+        updateActiveFilters();
+        loadContent(1);
+      });
+
+      tag.appendChild(removeBtn);
+      tagsWrap.appendChild(tag);
+    }
 
     checked.forEach(checkbox => {
       const label = checkbox.dataset.label || checkbox.value;
@@ -1092,6 +1138,11 @@
         document.querySelectorAll('.filter-checkbox:checked').forEach(checkbox => {
           checkbox.checked = false;
         });
+
+        const buscarInput = document.getElementById('buscar-input');
+        if (buscarInput) {
+          buscarInput.value = '';
+        }
 
         currentPage = 1;
         updateActiveFilters();

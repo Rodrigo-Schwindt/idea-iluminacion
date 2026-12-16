@@ -79,6 +79,7 @@
     @include('partials.product-downloads')
   </div>
   <div class="">
+    @include('components.page.proyectos-producto')
     @include('components.page.articulos')
   </div>
   <div class="pt-[72px] mb-[16px]">

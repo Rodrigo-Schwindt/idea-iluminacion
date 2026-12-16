@@ -20,5 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, $request) {
+            return back()->withErrors([
+                'upload' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+            ])->with('error', 'El archivo supera el tamaño máximo permitido (50 MB).');
+        });
     })->create();

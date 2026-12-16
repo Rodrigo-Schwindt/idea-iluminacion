@@ -808,7 +808,7 @@ nav[aria-label="Paginación de productos"] {
             const currentVal = $sel.val();
             $sel.find('option:not(:first)').each(function() {
                 const optVal = $(this).val();
-                if (available[key] && available[key].includes(isNaN(optVal) ? optVal : Number(optVal))) {
+                if (available[key] && available[key].map(String).includes(String(optVal))) {
                     $(this).prop('disabled', false).css('color', '');
                 } else {
                     $(this).prop('disabled', true).css('color', '#ccc');
@@ -1055,7 +1055,7 @@ nav[aria-label="Paginación de productos"] {
         $container.append(`
             <div class="proyecto-card relative">
                 <a href="/proyecto/${p.id}" class="block w-full h-full">
-                    <img src="${p.img1 ? '/' + p.img1 : '/img/placeholder.png'}" class="proyecto-img w-full h-[466px] object-cover rounded-md">
+                    ${p.img1 ? `<img src="${p.img1}" alt="${cleanTitle}" class="proyecto-img w-full h-[466px] object-cover rounded-md">` : ''}
                     <div class="proyecto-title">${cleanTitle}</div>
                 </a>
             </div>`);

@@ -37,6 +37,7 @@ Route::get('/proyectos', [PageController::class, 'proyectos'])->name('proyectos'
 Route::get('/proyecto/{id?}',   [PageController::class, 'proyecto']);
 Route::get('/comparador',       [PageController::class, 'comparador']);
 Route::get('/productos',        [PageController::class, 'productos']);
+Route::get('/productos/{id}',   [PageController::class, 'productosGrupo'])->whereNumber('id')->name('productos.grupo');
 Route::get('/producto/{id}/ficha-tecnica', [PageController::class, 'fichaTecnica']);
 Route::get('/producto/{productId}/descargar/{type}', [ProductoDownloadController::class, 'download'])->name('producto.descargar');
 Route::get('/producto/{id?}',   [PageController::class, 'producto']);

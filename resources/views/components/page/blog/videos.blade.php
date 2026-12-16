@@ -12,7 +12,7 @@
     </div>
     <div class="col-sm-12 col-md-5 videos-hero-media-wrap">
       <img class="w-full h-full object-cover videos-hero-media"
-           src="{{ asset($video1->img1) }}"
+           src="{{ \App\Support\Media::url($video1->img1) }}"
            alt="Imagen videos"
            style="max-height: 450px;">
     </div>
@@ -29,11 +29,11 @@
     @foreach ($video2 as $item)
      @if ($item->img1)
       <div>
-        <div class="video-thumb position-relative cursor-pointer" onclick="openVideoModal('{{ asset($item->img1) }}', '{{ addslashes($item->content1) }}')">
+        <div class="video-thumb position-relative cursor-pointer" onclick="openVideoModal('{{ \App\Support\Media::url($item->img1) }}', '{{ addslashes($item->content1) }}')">
           @if($item->img2)
-            <img src="{{ asset($item->img2) }}" class="w-full object-cover rounded-[4px] videos-grid-media" style="height: 253px;" alt="{{ $item->content1 }}">
+            <img src="{{ \App\Support\Media::url($item->img2) }}" class="w-full object-cover rounded-[4px] videos-grid-media" style="height: 253px;" alt="{{ $item->content1 }}">
           @else
-            <video src="{{ asset($item->img1) }}" class="w-full object-cover rounded-[4px] videos-grid-media" style="height: 253px;" muted preload="metadata"><track kind="captions"></video>
+            <video src="{{ \App\Support\Media::url($item->img1) }}#t=0.1" class="w-full object-cover rounded-[4px] videos-grid-media" style="height: 253px;" muted playsinline preload="metadata"><track kind="captions"></video>
           @endif
           <div class="play-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="border-radius: 4px;">
             <div class="play-btn d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: rgba(255,255,255,0.85); border-radius: 50%;">
@@ -331,8 +331,21 @@ function openVideoModal(src, title) {
   player.addEventListener('loadedmetadata', function onMeta() {
     player.removeEventListener('loadedmetadata', onMeta);
     document.getElementById('vpTime').textContent = '0:00 / ' + fmtTime(player.duration);
+    vpFitToVideo();
     player.play();
   });
+}
+
+function vpFitToVideo() {
+  const player = vp.v;
+  const wrapper = document.querySelector('.vp-wrapper');
+  if (!wrapper || !player.videoWidth || !player.videoHeight) return;
+
+  const maxHeight = window.innerHeight * 0.8;
+  const ratio = player.videoWidth / player.videoHeight;
+  const width = ratio < 1 ? Math.min(480, maxHeight * ratio) : 900;
+
+  wrapper.style.maxWidth = Math.round(width) + 'px';
 }
 
 function closeVideoModal(e, force) {

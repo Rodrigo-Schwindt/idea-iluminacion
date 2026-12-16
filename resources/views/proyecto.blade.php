@@ -26,14 +26,16 @@
 <div class="px-[26px] mx-auto my-5 proyecto-section2-wrapper">
   <div class="flex justify-between section2-flex">
     <div class="col-sm-12 col-md-7 color-gray w-[608px] section2-left">
-      @if($section2->title1)<h1 class="text-black text-[48px] font-light leading-normal">{{ $section2->title1 }}</h1>@endif
-      <p class="pt-[28px]">{!! $section2->content1 !!}<p>
+      @if($section2?->title1)<h1 class="text-black text-[48px] font-light leading-normal">{{ $section2->title1 }}</h1>@endif
+      <p class="pt-[28px]">{!! $section2?->content1 !!}<p>
     </div>
     <style>
 
     </style>
     <div class="col-sm-12 col-md-5 section2-right">
+      @if($section2?->img1)
       <img src="{{ asset($section2->img1) }}" alt="{{ $section2->title1 }}" class="img-fluid section2-img w-full" style="height: 567px; border-radius:4px">
+      @endif
     </div>
   </div>
 </div>
@@ -133,7 +135,9 @@
   </div>
 
   @if(isset($productos) && $productos->count() > 0)
+  @if($section6?->content1)
   <div class="mb-5 section6-title" style="font-size: 48px; line-height: 48px;">{!! $section6->content1 !!}</div>
+  @endif
 
   <div class="relacionados-carousel proyecto-relacionados-carousel mb-10">
     @foreach($productos as $relatedProduct)

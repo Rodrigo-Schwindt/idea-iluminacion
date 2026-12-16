@@ -111,6 +111,8 @@
             <td>
               @if($product->is_active)
                 <span class="status-badge status-active">Activo</span>
+              @elseif($product->oculto_por_jerarquia)
+                <span class="status-badge status-inactive" title="Oculto porque un producto superior está inactivo">Oculto por jerarquía</span>
               @else
                 <span class="status-badge status-inactive">Inactivo</span>
               @endif

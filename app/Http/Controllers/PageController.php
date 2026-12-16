@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ImagenFicha;
 use App\Models\Local;
 use App\Models\Cliente;
 use App\Models\Content;
@@ -375,12 +376,16 @@ public function proyectos(Request $request)
         });
     }
     
-    $proyectos = $query->get()->sortBy(function($proyecto) {
-        if (is_null($proyecto->order) || $proyecto->order === '') {
-            return 'zzzzz';
-        }
-        return strtoupper($proyecto->order);
-    })->values();
+    $orden = $request->input('orden');
+
+    $proyectos = in_array($orden, ['asc', 'desc'], true)
+        ? $query->orderBy('created_at', $orden)->orderBy('id', $orden)->get()
+        : $query->get()->sortBy(function($proyecto) {
+            if (is_null($proyecto->order) || $proyecto->order === '') {
+                return 'zzzzz';
+            }
+            return strtoupper($proyecto->order);
+        })->values();
     
     $proyectoDestacados = Content::where('section_id', 90)
         ->where('content5', 1)
@@ -413,6 +418,7 @@ public function proyectos(Request $request)
 public function proyecto($id = null)
 {
     $section1 = Content::where('id', $id)->where('section_id', 90)->first();
+    abort_unless($section1, 404);
     $section2 = Content::where('proyecto_id', $id)->where('section_id', 91)->first();
     $section3 = Content::where('proyecto_id', $id)->where('section_id', 92)->first();
     $section4s = Content::where('proyecto_id', $id)->where('section_id', 93)->get();
@@ -444,7 +450,7 @@ public function proyecto($id = null)
             $parent->first_child_id = $firstChild ? $firstChild->id : $parent->id;
         });
 
-        $productos = $allParents->sortBy('name')->take(10)->values();
+        $productos = $this->agruparPadresPorAbuelo($allParents)->sortBy('name')->take(10)->values();
     }
     
     return view('proyecto', compact('section1','section2','section3','section4s','section5s','section6', 'proyecto', 'productos'));
@@ -639,7 +645,7 @@ public function comparador(Request $request)
             return [
                 'id' => $proyecto->id,
                 'nombre' => $proyecto->content1,
-                'imagen' => $proyecto->content2,
+                'img1' => $proyecto->img1 ? asset($proyecto->img1) : null,
                 'product_category_ids' => $proyecto->productCategories->pluck('id')->toArray()
             ];
         });
@@ -649,17 +655,129 @@ public function comparador(Request $request)
     return view('comparador', compact('section1', 'section2', 'products', 'filterOptions', 'category', 'categoryProducts', 'inspirations', 'proyectos', 'randomProducts'));
 }
 
+public function productosGrupo(Request $request, $id)
+{
+    $grupo = Product::where('is_active', true)->findOrFail($id);
+
+    if (!$grupo->isPadre() || !$this->esNodoDeListado($grupo)) {
+        return redirect(url('/producto/' . $grupo->id));
+    }
+
+    $consulta = $this->consultaDeFiltros($request);
+    $sufijo = $consulta !== '' ? '?' . $consulta : '';
+    $foldersCoincidentes = null;
+    $padresCoincidentes = collect();
+
+    if ($consulta !== '') {
+        $padresCoincidentes = Product::where('is_active', true)
+            ->whereIn('id', $this->idsPadresFiltrados($request))
+            ->whereNotNull('product_folder')
+            ->orderBy('name')
+            ->get();
+        $foldersCoincidentes = $padresCoincidentes->pluck('product_folder')->unique()->values();
+    }
+
+    $hijos = Product::where('is_active', true)
+        ->padres()
+        ->where('abuelo_folder', $grupo->product_folder)
+        ->with(['images', 'galleryImages'])
+        ->get()
+        ->when($foldersCoincidentes !== null, fn ($hijos) => $hijos->filter(
+            fn ($hijo) => $foldersCoincidentes->contains(
+                fn ($folder) => $folder === $hijo->product_folder || str_starts_with($folder, $hijo->product_folder . '/')
+            )
+        ))
+        ->sort(function ($a, $b) {
+            $ordenA = (string) $a->sort_order;
+            $ordenB = (string) $b->sort_order;
+
+            if (($ordenA === '') !== ($ordenB === '')) {
+                return $ordenA === '' ? 1 : -1;
+            }
+
+            if ($ordenA !== $ordenB) {
+                return [strlen($ordenA), $ordenA] <=> [strlen($ordenB), $ordenB];
+            }
+
+            return strnatcasecmp((string) $a->display_title, (string) $b->display_title);
+        })
+        ->values()
+        ->each(function ($hijo) use ($foldersCoincidentes, $padresCoincidentes) {
+            $origen = $foldersCoincidentes === null
+                ? $hijo
+                : ($padresCoincidentes->first(
+                    fn ($padre) => $padre->product_folder === $hijo->product_folder || str_starts_with($padre->product_folder, $hijo->product_folder . '/')
+                ) ?? $hijo);
+
+            $hijo->first_child_id = $this->primerArticuloId($origen);
+        });
+
+    $this->marcarTarjetasDeListado($hijos, $consulta);
+
+    $migas = collect([['titulo' => $grupo->display_title, 'url' => null]]);
+    $ruta = \App\Support\ProductHierarchy::rutaPadre($grupo->product_folder);
+
+    while ($ruta !== null) {
+        $ancestro = Product::where('is_active', true)
+            ->whereNull('codigo_agrupa')
+            ->where('product_folder', $ruta)
+            ->first();
+
+        if (!$ancestro) {
+            break;
+        }
+
+        $migas->prepend(['titulo' => $ancestro->display_title, 'url' => url('/productos/' . $ancestro->id) . $sufijo]);
+        $ruta = \App\Support\ProductHierarchy::rutaPadre($ruta);
+    }
+
+    $migas->prepend(['titulo' => 'Productos', 'url' => url('/productos') . $sufijo]);
+
+    $products = new \Illuminate\Pagination\LengthAwarePaginator(
+        $hijos,
+        $hijos->count(),
+        max(1, $hijos->count()),
+        1,
+        ['path' => url('/productos/' . $grupo->id)]
+    );
+
+    return view('productos', [
+        'products' => $products,
+        'filters' => [],
+        'showParents' => true,
+        'hasFilters' => false,
+        'grupo' => $grupo,
+        'migas' => $migas,
+        'grupoFiltrado' => $consulta !== '',
+        'urlGrupoSinFiltros' => url('/productos/' . $grupo->id),
+    ]);
+}
+
 public function productos(Request $request)
 {
     $hasFilters = $this->hasActiveProductFilters($request);
-    $showParents = !$hasFilters;
+    $busqueda = trim((string) $request->input('buscar', ''));
+    $busqueda = mb_strlen($busqueda) >= 2 ? $busqueda : '';
+
+    if ($busqueda !== '' && !$hasFilters && !$request->ajax()) {
+        $termino = mb_strtolower($busqueda);
+        $familias = collect($this->getFilters()['familias'])
+            ->filter(fn($familia) => str_starts_with(mb_strtolower((string) $familia), $termino))
+            ->values();
+
+        if ($familias->isNotEmpty()) {
+            return redirect(url('/productos').'?'.preg_replace('/%5B\d+%5D/', '%5B%5D', http_build_query(['familias' => $familias->all()])));
+        }
+    }
+
+    $showParents = !$hasFilters && $busqueda === '';
     $filters = $hasFilters ? $this->getDynamicProductFilters($request) : $this->getFilters();
     $perPage = 21;
     $currentPage = $request->ajax() ? max(1, (int) $request->get('page', 1)) : 1;
 
     if ($showParents) {
         $allParents = Product::where('is_active', true)
-            ->padres()
+            ->raices()
             ->with(['images', 'galleryImages'])
             ->get();
 
@@ -669,11 +787,39 @@ public function productos(Request $request)
 
         $childrenByFolder = $allChildren->groupBy('product_folder');
 
-        $allParents->each(function($parent) use ($childrenByFolder) {
-            $folder = $parent->product_folder;
-            $firstChild = $folder ? ($childrenByFolder[$folder] ?? collect())->first() : null;
-            $parent->first_child_id = $firstChild ? $firstChild->id : $parent->id;
+        $contenedoresPorAbuelo = Product::where('is_active', true)
+            ->padres()
+            ->whereNotNull('abuelo_folder')
+            ->orderBy('name', 'asc')
+            ->get()
+            ->groupBy('abuelo_folder');
+
+        $resolverPrimerNieto = function($nodo) use (&$resolverPrimerNieto, $childrenByFolder, $contenedoresPorAbuelo, &$visitados) {
+            $folder = $nodo->product_folder;
+
+            if (!$folder || isset($visitados[$folder])) {
+                return $nodo->id;
+            }
+
+            $visitados[$folder] = true;
+
+            $primerHijo = ($childrenByFolder[$folder] ?? collect())->first();
+
+            if ($primerHijo) {
+                return $primerHijo->id;
+            }
+
+            $siguiente = ($contenedoresPorAbuelo[$folder] ?? collect())->first();
+
+            return $siguiente ? $resolverPrimerNieto($siguiente) : $nodo->id;
+        };
+
+        $allParents->each(function($parent) use ($resolverPrimerNieto, &$visitados) {
+            $visitados = [];
+            $parent->first_child_id = $resolverPrimerNieto($parent);
         });
+
+        $this->marcarTarjetasDeListado($allParents);
 
         $withOrder = $allParents->filter(fn($p) => !empty($p->sort_order))
             ->sortBy([
@@ -709,12 +855,16 @@ public function productos(Request $request)
         );
 
     } else {
-        $allParentIds = $this->getMatchingParentIds($request);
+        $allParentIds = $this->idsPadresFiltrados($request);
 
-        $allProducts = Product::where('is_active', true)
-            ->whereIn('id', $allParentIds)
-            ->with(['images', 'galleryImages'])
-            ->get();
+        $allProducts = $this->agruparPadresPorAbuelo(
+            Product::where('is_active', true)
+                ->whereIn('id', $allParentIds)
+                ->with(['images', 'galleryImages'])
+                ->get()
+        );
+
+        $this->marcarTarjetasDeListado($allProducts, $this->consultaDeFiltros($request));
 
         $currentItems = $allProducts->slice(($currentPage - 1) * $perPage, $perPage)->values();
 
@@ -909,6 +1059,227 @@ public function carrito()
             });
          }
       }
+   }
+
+   private function folderRaiz(?string $productFolder, $contenedores): ?string
+   {
+      $actual = $productFolder;
+      $visitados = [];
+
+      while ($actual && !isset($visitados[$actual])) {
+         $visitados[$actual] = true;
+         $nodo = $contenedores[$actual] ?? null;
+
+         if (!$nodo || !$nodo->abuelo_folder) {
+            return $actual;
+         }
+
+         $actual = $nodo->abuelo_folder;
+      }
+
+      return $actual;
+   }
+
+   private function esNodoDeListado(Product $nodo): bool
+   {
+      return $nodo->product_folder !== null
+         && Product::where('is_active', true)
+            ->whereNull('codigo_agrupa')
+            ->where('is_abuelo', true)
+            ->where('abuelo_folder', $nodo->product_folder)
+            ->exists();
+   }
+
+   private function idsPadresFiltrados(Request $request)
+   {
+      $ids = $this->hasActiveProductFilters($request) ? $this->getMatchingParentIds($request) : null;
+      $busqueda = trim((string) $request->input('buscar', ''));
+
+      if (mb_strlen($busqueda) >= 2) {
+         $idsBusqueda = $this->idsPadresPorTexto($busqueda);
+         $ids = $ids === null ? $idsBusqueda : $ids->intersect($idsBusqueda)->values();
+      }
+
+      return $ids ?? collect();
+   }
+
+   private function consultaDeFiltros(Request $request): string
+   {
+      $parametros = [];
+
+      foreach ($this->productFilterRequestKeys() as $clave) {
+         $valores = $this->selectedProductFilterValues($request, $clave);
+
+         if (!empty($valores)) {
+            $parametros[$clave] = $valores;
+         }
+      }
+
+      $busqueda = trim((string) $request->input('buscar', ''));
+
+      if (mb_strlen($busqueda) >= 2) {
+         $parametros['buscar'] = $busqueda;
+      }
+
+      return $parametros ? preg_replace('/%5B\d+%5D/', '%5B%5D', http_build_query($parametros)) : '';
+   }
+
+   private function marcarTarjetasDeListado($nodos, string $consulta = '')
+   {
+      $folders = $nodos->pluck('product_folder')->filter()->unique()->values();
+
+      if ($folders->isEmpty()) {
+         return $nodos;
+      }
+
+      $conSubniveles = Product::where('is_active', true)
+         ->whereNull('codigo_agrupa')
+         ->where('is_abuelo', true)
+         ->whereIn('abuelo_folder', $folders)
+         ->distinct()
+         ->pluck('abuelo_folder')
+         ->flip();
+
+      return $nodos->each(function ($nodo) use ($conSubniveles, $consulta) {
+         if ($nodo->product_folder && $conSubniveles->has($nodo->product_folder)) {
+            $nodo->url_tarjeta = url('/productos/' . $nodo->id) . ($consulta !== '' ? '?' . $consulta : '');
+         }
+      });
+   }
+
+   private function primerArticuloId(Product $nodo, array $visitados = []): int
+   {
+      $folder = $nodo->product_folder;
+
+      if (!$folder || isset($visitados[$folder])) {
+         return $nodo->id;
+      }
+
+      $visitados[$folder] = true;
+
+      $articulo = Product::where('is_active', true)
+         ->variantes()
+         ->where('product_folder', $folder)
+         ->orderBy('name')
+         ->first();
+
+      if ($articulo) {
+         return $articulo->id;
+      }
+
+      $siguiente = Product::where('is_active', true)
+         ->padres()
+         ->where('abuelo_folder', $folder)
+         ->orderBy('name')
+         ->first();
+
+      return $siguiente ? $this->primerArticuloId($siguiente, $visitados) : $nodo->id;
+   }
+
+   private function idsPadresPorTexto(string $texto)
+   {
+      $like = '%'.$texto.'%';
+
+      $foldersPorHijos = Product::where('is_active', true)
+         ->variantes()
+         ->whereNotNull('product_folder')
+         ->where(fn ($q) => $q->where('name', 'like', $like)
+            ->orWhere('code', 'like', $like)
+            ->orWhere('category', 'like', $like))
+         ->distinct()
+         ->pluck('product_folder');
+
+      return Product::where('is_active', true)
+         ->padres()
+         ->where(function ($q) use ($like, $foldersPorHijos) {
+            $q->where('name', 'like', $like)
+               ->orWhere('key', 'like', $like)
+               ->orWhere('custom_title', 'like', $like)
+               ->orWhere('category', 'like', $like)
+               ->orWhere('family_name', 'like', $like);
+
+            if ($foldersPorHijos->isNotEmpty()) {
+               $q->orWhereIn('product_folder', $foldersPorHijos);
+            }
+         })
+         ->pluck('id');
+   }
+
+   private function agruparPadresPorAbuelo($padres)
+   {
+      if ($padres->whereNotNull('abuelo_folder')->isEmpty()) {
+         return $padres->values();
+      }
+
+      $contenedores = Product::where('is_active', true)
+         ->padres()
+         ->get(['id', 'product_folder', 'abuelo_folder'])
+         ->keyBy('product_folder');
+
+      $raizPorPadre = [];
+
+      foreach ($padres as $padre) {
+         $raizPorPadre[$padre->id] = $this->folderRaiz($padre->product_folder, $contenedores);
+      }
+
+      $foldersRaiz = collect($raizPorPadre)->filter()->unique()->values();
+
+      $raices = $foldersRaiz->isEmpty()
+         ? collect()
+         : Product::where('is_active', true)
+            ->raices()
+            ->whereIn('product_folder', $foldersRaiz)
+            ->with(['images', 'galleryImages'])
+            ->get()
+            ->keyBy('product_folder');
+
+      $folders = $padres->pluck('product_folder')->filter()->unique()->values();
+
+      $hijosPorFolder = $folders->isEmpty()
+         ? collect()
+         : Product::where('is_active', true)
+            ->variantes()
+            ->whereIn('product_folder', $folders)
+            ->orderBy('name', 'asc')
+            ->get()
+            ->groupBy('product_folder');
+
+      $resultado = collect();
+      $agregados = [];
+
+      foreach ($padres as $padre) {
+         $raizFolder = $raizPorPadre[$padre->id] ?? null;
+
+         $raiz = ($raizFolder && $raizFolder !== $padre->product_folder)
+            ? ($raices[$raizFolder] ?? null)
+            : null;
+
+         if ($raiz && !isset($raiz->first_child_id)) {
+            $primerHijo = $padre->product_folder
+               ? ($hijosPorFolder[$padre->product_folder] ?? collect())->first()
+               : null;
+            $raiz->first_child_id = $primerHijo?->id ?? $padre->id;
+         }
+
+         if (!$raiz && $padre->tieneAbuelo()) {
+            continue;
+         }
+
+         $item = $raiz ?? $padre;
+
+         if (isset($agregados[$item->id])) {
+            continue;
+         }
+
+         $agregados[$item->id] = true;
+         $resultado->push($item);
+      }
+
+      return $resultado->each(function ($item) {
+         if ($item->esAbuelo() && !isset($item->first_child_id)) {
+            $item->first_child_id = $item->getPrimerNieto()?->id ?? $item->id;
+         }
+      })->values();
    }
 
    private function getMatchingParentIds(Request $request, array $ignoredKeys = [])
@@ -1191,7 +1562,7 @@ public function getProductData($id)
     if (is_array($surface)) {
         $firstSurface = $surface[0] ?? null;
         if (is_array($firstSurface)) {
-            $surfaceValue = $firstSurface['surface'] ?? $firstSurface['aplicationType'] ?? $firstSurface['name'] ?? 'Techo';
+            $surfaceValue = ($firstSurface['surface'] ?? '') ?: ($firstSurface['aplicationType'] ?? '') ?: (ucfirst((string) ($firstSurface['name'] ?? '')) ?: 'Techo');
         } elseif (is_string($firstSurface) && trim($firstSurface) !== '') {
             $surfaceValue = $firstSurface;
         }
@@ -1493,7 +1864,19 @@ public function producto($id = null)
         ->where('id', $id)
         ->where('is_active', true)
         ->firstOrFail();
-    
+
+    if ($product->isPadre() && $this->esNodoDeListado($product)) {
+        return redirect(url('/productos/' . $product->id));
+    }
+
+    if ($product->esAbuelo()) {
+        $primerNieto = $product->getPrimerNieto();
+
+        if ($primerNieto) {
+            return redirect(url('/producto/' . $primerNieto->id));
+        }
+    }
+
     $category = $product->productCategory;
 
     if (!$category && $product->family_name) {
@@ -1554,13 +1937,20 @@ public function producto($id = null)
             ->pluck('product_folder');
 
         $excludeFolder = $product->product_folder;
-        $categoryProducts = Product::where('is_active', true)
+        $excludeAbuelo = $product->abuelo_folder;
+
+        $categoryPadres = Product::where('is_active', true)
             ->padres()
             ->whereIn('product_folder', $foldersWithCategory)
             ->when($excludeFolder, fn($q) => $q->where('product_folder', '!=', $excludeFolder))
+            ->when($excludeAbuelo, fn($q) => $q->where(function ($inner) use ($excludeAbuelo) {
+                $inner->whereNull('abuelo_folder')->orWhere('abuelo_folder', '!=', $excludeAbuelo);
+            }))
             ->with('images')
             ->orderBy('name', 'asc')
-            ->get()
+            ->get();
+
+        $categoryProducts = $this->agruparPadresPorAbuelo($categoryPadres)
             ->groupBy('family_name')
             ->map(fn($group) => $group->first())
             ->values()
@@ -1585,10 +1975,21 @@ public function producto($id = null)
     $sourceProduct = $parentProduct ?? $product;
 
     $currentPadre = $product->isPadre() ? $product : ($parentProduct ?? null);
+    $abueloFolder = $currentPadre?->abuelo_folder ?? $product->abuelo_folder;
     $carouselVariants = collect();
-    if (!empty($currentFamily)) {
+
+    if (!empty($abueloFolder)) {
         $carouselVariants = Product::where('is_active', true)
             ->padres()
+            ->where('abuelo_folder', $abueloFolder)
+            ->with('images')
+            ->orderBy('name', 'asc')
+            ->get();
+    } elseif (!empty($currentFamily)) {
+        $carouselVariants = Product::where('is_active', true)
+            ->padres()
+            ->whereNull('abuelo_folder')
+            ->where('is_abuelo', false)
             ->where('family_name', $currentFamily)
             ->with('images')
             ->orderBy('name', 'asc')
@@ -1622,6 +2023,15 @@ public function producto($id = null)
         ->pluck('inspiration')
         ->filter()
         ->unique('id');
+
+    $proyectosRelacionados = $category
+        ? Content::where('section_id', 90)
+            ->whereNotNull('img1')
+            ->whereHas('productCategories', fn($q) => $q->where('product_categories.id', $category->id))
+            ->get()
+            ->sortBy(fn($proyecto) => is_null($proyecto->order) || $proyecto->order === '' ? 'zzzzz' : strtoupper($proyecto->order))
+            ->values()
+        : collect();
     
     $section1 = Content::where('section_id', 32)->first() ?? new Content();
     $section2 = Content::where('section_id', 33)->first() ?? new Content();
@@ -1681,6 +2091,7 @@ public function producto($id = null)
         'comparalosProducts',
         'comparalosMorfologias',
         'inspirations',
+        'proyectosRelacionados',
         'section1',
         'section2',
         'locales',
@@ -1733,11 +2144,11 @@ public function getHijosDePadre($id)
                 'dimensions' => $data['dimensions'] ?? null,
                 'ipValue' => $data['ipValue'] ?? null,
                 'ficha_download_url' => route('producto.descargar', [$child->id, 'ficha-tecnica']),
-                'cad_url' => isset($data['cadBlocks'][0]['element']['fullpath']) ? 'https://pim.ideailuminacion.com.ar' . $data['cadBlocks'][0]['element']['fullpath'] : null,
-                'ies_url' => isset($data['photometricCurves']['fullpath']) ? 'https://pim.ideailuminacion.com.ar' . $data['photometricCurves']['fullpath'] : null,
-                'two_d_url' => isset($data['twoDImage']['fullpath']) ? 'https://pim.ideailuminacion.com.ar' . $data['twoDImage']['fullpath'] : null,
-                'instructions_url' => isset($data['InstallationsInstructions']['fullpath']) ? 'https://pim.ideailuminacion.com.ar' . $data['InstallationsInstructions']['fullpath'] : null,
-                'sticker_url' => isset($data['sticker']['fullpath']) ? 'https://pim.ideailuminacion.com.ar' . $data['sticker']['fullpath'] : null,
+                'cad_url' => $child->getDescargasPimcore()['cad'],
+                'ies_url' => $child->getDescargasPimcore()['ies'],
+                'two_d_url' => $child->getDescargasPimcore()['two_d'],
+                'instructions_url' => $child->getDescargasPimcore()['instrucciones'],
+                'sticker_url' => $child->getDescargasPimcore()['catalogo'],
             ];
         })->values(),
     ]);
@@ -1780,11 +2191,42 @@ public function fichaTecnica($id)
             ->get();
     }
 
-    $mainImage = $this->getFichaTecnicaMainImage($product, $parentProduct);
+    $mainImage = ImagenFicha::preparar($this->getFichaTecnicaMainImage($product, $parentProduct), 320, 240);
+
+    $fuentesDeDatos = collect([$parentProduct])
+        ->when($product->id !== $parentProduct->id, fn ($fuentes) => $fuentes->push($product))
+        ->merge($children)
+        ->map(fn ($fuente) => $fuente->pimcore_data ?? []);
+
+    $tieneDato = fn ($valor) => !is_null($valor) && $valor !== '' && $valor !== [] && strtoupper((string) (is_array($valor) ? 'x' : $valor)) !== 'N/A';
+
+    foreach (['criValue', 'ipValue', 'ikValue', 'classValue', 'voltage', 'ugrValue', 'sdcmValue', 'r9Value', 'Tech', 'use', 'typeOfLight', 'dimensions', 'cutOut', 'weight', 'control', 'color', 'surface', 'twoDImage', 'lightDiagram', 'aditionalLDP', 'texLDP'] as $clave) {
+        if ($tieneDato($parentData[$clave] ?? null)) {
+            continue;
+        }
+
+        $propio = $fuentesDeDatos->skip(1)->first()[$clave] ?? null;
+
+        if ($product->id !== $parentProduct->id && $tieneDato($propio)) {
+            $parentData[$clave] = $propio;
+            continue;
+        }
+
+        $valores = $fuentesDeDatos->pluck($clave)->filter($tieneDato);
+
+        if ($valores->isEmpty()) {
+            continue;
+        }
+
+        $parentData[$clave] = is_array($valores->first())
+            ? $valores->first()
+            : $valores->map(fn ($valor) => trim((string) $valor))->unique()->implode(' / ');
+    }
 
     $twoDImageUrl = isset($parentData['twoDImage']['fullpath'])
         ? $pimcoreBaseUrl . $parentData['twoDImage']['fullpath']
         : null;
+    $twoDImage = ImagenFicha::preparar($twoDImageUrl, 340, 150);
 
     $aditionalLDPUrl = isset($parentData['aditionalLDP']['fullpath'])
         ? $pimcoreBaseUrl . $parentData['aditionalLDP']['fullpath']
@@ -1802,20 +2244,19 @@ public function fichaTecnica($id)
             if (isset($firstSurface['iconImageIdea']['fullpath'])) {
                 $surfaceIconUrl = $pimcoreBaseUrl . $firstSurface['iconImageIdea']['fullpath'];
             }
-            $surfaceName = $firstSurface['surface'] ?? $firstSurface['aplicationType'] ?? '';
+            $surfaceName = ($firstSurface['surface'] ?? '') ?: ($firstSurface['aplicationType'] ?? '') ?: ucfirst((string) ($firstSurface['name'] ?? ''));
         }
     }
 
     $tecnica = [
         'CRI' => $parentData['criValue'] ?? '',
-        'IP' => $parentData['ipValue'] ?? '',
-        'IK' => $parentData['ikValue'] ?? '',
+        "INDICE DE PROTECCI\xC3\x93N" => $parentData['ipValue'] ?? '',
+        "RESISTENCIA AL IMPACTO MEC\xC3\x81NICO" => $parentData['ikValue'] ?? '',
         'CLASE' => $parentData['classValue'] ?? '',
         "TENSI\xC3\x93N" => $parentData['voltage'] ?? '',
         'UGR' => $parentData['ugrValue'] ?? '',
         'SDCM' => $parentData['sdcmValue'] ?? '',
         'R9' => $parentData['r9Value'] ?? '',
-        'LED' => $parentData['Tech'] ?? '',
     ];
 
 $general = [
@@ -1831,11 +2272,74 @@ $general = [
 
     $description = $parentData['texLDP'] ?? '';
 
-    $logoPath = public_path('img/3a7a700cd6b2f213a810aa0b5405f76119e8049f.png');
-    $logoBase64 = '';
-    if (file_exists($logoPath)) {
-        $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+    $surfaceIcon = ImagenFicha::preparar($surfaceIconUrl, 30, 30);
+    $lightDiagram = ImagenFicha::preparar($lightDiagramUrl, 30, 30);
+    $logo = ImagenFicha::logoNegro(public_path('img/3a7a700cd6b2f213a810aa0b5405f76119e8049f.png'), 96, 14);
+
+    $titulo = mb_strtoupper((string) ($familyName ?: $parentName));
+    $subtitulo = mb_strtoupper((string) $parentName);
+
+    if ($titulo !== '' && str_starts_with($subtitulo, $titulo . ' ')) {
+        $subtitulo = trim(mb_substr($subtitulo, mb_strlen($titulo)));
+    } elseif ($subtitulo === $titulo) {
+        $subtitulo = '';
     }
+
+    $tech = strtoupper((string) ($parentData['Tech'] ?? ''));
+    preg_match('/\b(COB|SMD|DOB)\b/', $tech, $tipoLed);
+    $ip = trim(explode('/', (string) ($parentData['ipValue'] ?? ''))[0]);
+
+    $iconos = collect([
+        $ip !== '' ? ['texto' => 'IP' . $ip] : null,
+        $tech !== '' ? ['texto' => $tipoLed[1] ?? $tech] : null,
+        $lightDiagram ? ['imagen' => $lightDiagram] : null,
+        $surfaceIcon ? ['imagen' => $surfaceIcon] : null,
+    ])->filter()->values();
+
+    $primeraImagen = fn ($galeria) => collect($galeria ?? [])->pluck('image.fullpath')->filter()->first();
+
+    $fotometrias = ($children->isNotEmpty() ? $children : collect([$product]))
+        ->map(function ($articulo) use ($primeraImagen, $pimcoreBaseUrl) {
+            $datos = $articulo->pimcore_data ?? [];
+            $lux = $primeraImagen($datos['luxToDistanceGallery'] ?? null);
+            $flux = $primeraImagen($datos['fluxGallery'] ?? null);
+
+            return [
+                'clave' => $lux . '|' . $flux,
+                'kelvin' => trim((string) ($datos['colorK'] ?? '')),
+                'lux' => $lux ? $pimcoreBaseUrl . $lux : null,
+                'flux' => $flux ? $pimcoreBaseUrl . $flux : null,
+            ];
+        })
+        ->filter(fn ($fila) => $fila['lux'] || $fila['flux'])
+        ->groupBy('clave')
+        ->map(function ($grupo) {
+            $kelvins = $grupo->pluck('kelvin')->filter()->unique()
+                ->map(fn ($k) => preg_replace('/\s*K$/i', '', $k) . 'k')
+                ->implode(' / ');
+
+            return [
+                'kelvin' => $kelvins,
+                'lux' => ImagenFicha::preparar($grupo->first()['lux'], 165, 215),
+                'flux' => ImagenFicha::preparar($grupo->first()['flux'], 165, 215),
+            ];
+        })
+        ->filter(fn ($bloque) => $bloque['lux'] || $bloque['flux'])
+        ->values();
+
+    $accesorios = collect($parentData['accesories'] ?? [])
+        ->map(function ($accesorio) use ($pimcoreBaseUrl) {
+            $imagen = $accesorio['mainImage']['fullpath'] ?? $accesorio['parent']['mainImage']['fullpath'] ?? null;
+
+            return [
+                'codigo' => $accesorio['code'] ?? $accesorio['parent']['code'] ?? '',
+                'nombre' => $accesorio['parent']['name'] ?? $accesorio['name'] ?? '',
+                'imagen' => $imagen ? ImagenFicha::preparar($pimcoreBaseUrl . $imagen, 200, 170) : null,
+            ];
+        })
+        ->filter(fn ($accesorio) => $accesorio['codigo'] !== '' || $accesorio['nombre'] !== '')
+        ->unique(fn ($accesorio) => $accesorio['codigo'].'|'.$accesorio['nombre'])
+        ->values();
 
     $pdf = Pdf::loadView('pdf.ficha-tecnica', compact(
         'product',
@@ -1844,19 +2348,32 @@ $general = [
         'parentName',
         'children',
         'mainImage',
-        'twoDImageUrl',
-        'aditionalLDPUrl',
-        'lightDiagramUrl',
-        'surfaceIconUrl',
+        'twoDImage',
+        'lightDiagram',
+        'surfaceIcon',
         'tecnica',
         'general',
         'description',
-        'logoBase64'
+        'logo',
+        'accesorios',
+        'titulo',
+        'subtitulo',
+        'iconos',
+        'fotometrias'
     ));
 
     $pdf->setPaper('a4', 'portrait');
+    $pdf->render();
 
-    $filename = 'ficha-tecnica-' . Str::slug($parentName ?? $familyName ?? 'producto') . '.pdf';
+    $pdf->getDomPDF()->getCanvas()->page_script(function (int $pagina, int $total, $canvas, $metricas) {
+        $fuente = $metricas->getFont('Helvetica');
+        $texto = "P\xC3\xA1g. {$pagina} / {$total}";
+        $ancho = $metricas->getTextWidth($texto, $fuente, 5.25);
+        $canvas->text($canvas->get_width() - 34 - $ancho, $canvas->get_height() - 42, $texto, $fuente, 5.25, [0, 0, 0]);
+    });
+
+    $nombreArchivo = trim(preg_replace('/\s+/u', ' ', preg_replace('#[\\/:*?"<>|]+#u', ' ', (string) ($parentName ?: $familyName ?: 'producto'))));
+    $filename = "Ficha T\xC3\xA9cnica " . $nombreArchivo . '.pdf';
 
     return $pdf->download($filename);
 }

@@ -1,6 +1,6 @@
 @if($category && $category->custom1_image)
-<div class="flex gap-[80px] max-[1199px]:flex-col-reverse max-[1199px]:gap-[32px] prod-anim">
-<div class="{{ $conteClass ?? 'col-sm-12 col-md-6  h-[545px] w-[615px]  flex items-center justift-center'}} s5-img-col">
+<div class="flex gap-[24px] max-[1199px]:flex-col-reverse max-[1199px]:gap-[32px] prod-anim">
+<div class="{{ $conteClass ?? 'col-sm-12 col-md-6  h-[500px] w-full  flex items-center justift-center'}} s5-img-col">
   <div class="carousel-container-s5">
     <div class="carousel-track-s5" id="track5-{{ $category->id }}">
       <div class="carousel-slide-s5">
@@ -22,7 +22,7 @@
     <div class="carousel-dots-s5" id="dots5-{{ $category->id }}"></div>
   </div>
 </div>
-<div class="col-sm-12 col-md-6 d-flex">
+<div class="col-sm-12 col-md-6 d-flex s5-text-col">
   <div class="{{ $contClass ?? 'w-[420px] mt-auto flex flex-col'}} s5-text-inner">
     @if($category && $category->custom1_title)
       <h2 class="{{ $titleClass ?? 'text-black text-[43px] font-light  mb-4'}}">{{ $category->custom1_title }}</h2>
@@ -122,10 +122,30 @@
     background-color: #BC6935 !important;
 }
 
+@media (min-width: 1200px) {
+    .s5-img-col {
+        flex: 1 !important;
+        width: auto !important;
+    }
+    .s5-text-col {
+        flex: 1 !important;
+    }
+    .s5-text-inner {
+        width: 100% !important;
+        text-align: right !important;
+        align-items: flex-end !important;
+        margin-top: 0 !important;
+        padding-top: 3rem !important;
+    }
+    .s5-text-inner .mt-auto {
+        margin-left: auto !important;
+    }
+}
+
 @media (max-width: 1199px) {
     .s5-img-col {
         width: 100% !important;
-        height: 320px !important;
+        height: 300px !important;
     }
     .s5-text-inner {
         width: 100% !important;
@@ -137,6 +157,30 @@
     }
     .s5-text-inner p {
         font-size: 18px !important;
+    }
+}
+
+.s5-img-col {
+    height: 500px !important;
+    max-height: 500px !important;
+}
+
+@media (min-width: 1200px) {
+    .s5-img-col,
+    .s5-text-col {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+.s5-img-col .carousel-container-s5 {
+    height: 100% !important;
+}
+
+@media (max-width: 1199px) {
+    .s5-img-col {
+        height: 300px !important;
+        max-height: 300px !important;
     }
 }
 </style>

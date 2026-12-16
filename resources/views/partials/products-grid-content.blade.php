@@ -6,7 +6,7 @@
 
     <div class="product-col-normal card-animate" style="--product-card-delay: {{ min($loop->index * 45, 360) }}ms;">
       <div class="card-image-wrapper relative {{ $hasHover ? 'has-hover' : '' }}">
-        <a href="{{ url('/producto/' . $product->first_child_id) }}" class="block">
+        <a href="{{ $product->url_tarjeta ?? url('/producto/' . $product->first_child_id) }}" class="block">
           <div class="card-image flex justify-center items-center" style="overflow: hidden">
             @if($product->pimcore_image_url)
               <img src="{{ $product->pimcore_image_url }}" alt="{{ $product->display_title }}" class="category-image-full img-1">
@@ -41,7 +41,7 @@
 
     <div class="product-col-normal card-animate" style="--product-card-delay: {{ min($loop->index * 45, 360) }}ms;">
       <div class="card-image-wrapper relative {{ $hasHover ? 'has-hover' : '' }}">
-        <a href="{{ url('/producto/' . $product->id) }}" class="block">
+        <a href="{{ $product->url_tarjeta ?? url('/producto/' . ($product->first_child_id ?? $product->id)) }}" class="block">
           <div class="card-image flex justify-center items-center" style="overflow: hidden">
             @if($product->pimcore_image_url)
               <img src="{{ $product->pimcore_image_url }}" class="category-image-full img-1" alt="{{ $product->display_title }}">

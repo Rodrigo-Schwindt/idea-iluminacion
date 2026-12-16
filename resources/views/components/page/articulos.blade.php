@@ -111,13 +111,13 @@
       @forelse($familySiblings->take(5) as $prod)
         @php
           $data = $prod->pimcore_data ?? [];
-          $pimBase = 'https://pim.ideailuminacion.com.ar';
           $dlFicha = route('producto.descargar', [$prod->id, 'ficha-tecnica']);
-          $dlCad = isset($data['cadBlocks'][0]['element']['fullpath']) ? $pimBase . $data['cadBlocks'][0]['element']['fullpath'] : null;
-          $dlIes = isset($data['photometricCurves']['fullpath']) ? $pimBase . $data['photometricCurves']['fullpath'] : null;
-          $dlTwoD = isset($data['twoDImage']['fullpath']) ? $pimBase . $data['twoDImage']['fullpath'] : null;
-          $dlInst = isset($data['InstallationsInstructions']['fullpath']) ? $pimBase . $data['InstallationsInstructions']['fullpath'] : null;
-          $dlSticker = isset($data['sticker']['fullpath']) ? $pimBase . $data['sticker']['fullpath'] : null;
+          $descargas = $prod->getDescargasPimcore();
+          $dlCad = $descargas['cad'];
+          $dlIes = $descargas['ies'];
+          $dlTwoD = $descargas['two_d'];
+          $dlInst = $descargas['instrucciones'];
+          $dlSticker = $descargas['catalogo'];
         @endphp
         <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
           <td class="py-3 px-2">{{ $prod->code ?? 'N/A' }}</td>

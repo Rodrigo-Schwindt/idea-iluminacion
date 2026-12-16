@@ -22,7 +22,7 @@
 </div>
 
 @if($category->custom2_image)
-<div class="s6-img-col max-h-[582px] w-[480px]  flex items-center justify-center prod-anim prod-anim-delay-1">
+<div class="s6-img-col h-[500px] w-full  flex items-center justify-center prod-anim prod-anim-delay-1">
 <a href="{{ asset($category->custom2_image) }}" 
    data-lightbox="gallery-s6-{{ $category->id }}" 
    data-title="{{ $category->custom2_title }}" 
@@ -42,6 +42,24 @@
     padding-left: 0 !important;
   }
 
+@media (min-width: 1200px) {
+    .s6-text-col {
+        flex: 1 !important;
+        text-align: right !important;
+    }
+    .s6-text-col > div {
+        width: 100% !important;
+        align-items: flex-end !important;
+    }
+    .s6-text-col .mt-auto {
+        margin-left: auto !important;
+    }
+    .s6-img-col {
+        flex: 1 !important;
+        width: auto !important;
+    }
+}
+
 @media (max-width: 1199px) {
     .s6-text-col {
         width: 100% !important;
@@ -56,7 +74,7 @@
     }
     .s6-img-col {
         width: 100% !important;
-        height: 280px !important;
+        height: 300px !important;
     }
 }
 .note-editable h1, .note-editable h1 span { font-size: 48px !important; margin: 0.67em 0 !important; line-height: 1.2 !important; }
@@ -66,4 +84,27 @@
 .note-editable h5, .note-editable h5 span { font-size: 24px !important; margin: 1.2em 0 !important; line-height: 1.4 !important; }
 .note-editable h6, .note-editable h6 span { font-size: 16px !important; margin: 1.4em 0 !important; line-height: 1.4 !important; }
 .note-editable p, .note-editable p span { margin: 0 0 10px !important; font-size: 20px !important; }
+
+.s6-img-col {
+    height: 500px !important;
+    max-height: 500px !important;
+}
+
+@media (min-width: 1200px) {
+    .s6-img-col {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+}
+
+.s6-img-col > a {
+    height: 100% !important;
+}
+
+@media (max-width: 1199px) {
+    .s6-img-col {
+        height: 300px !important;
+        max-height: 300px !important;
+    }
+}
 </style>

@@ -118,7 +118,7 @@
                         if (is_array($data['surface'])) {
                             $firstSurf = $data['surface'][0] ?? null;
                             $surfaceVal = is_array($firstSurf)
-                                ? ($firstSurf['surface'] ?? $firstSurf['aplicationType'] ?? $firstSurf['name'] ?? null)
+                                ? (($firstSurf['surface'] ?? '') ?: ($firstSurf['aplicationType'] ?? '') ?: (ucfirst((string) ($firstSurf['name'] ?? '')) ?: null))
                                 : (is_string($firstSurf) && trim($firstSurf) !== '' ? $firstSurf : null);
                         } elseif (is_string($data['surface']) && trim($data['surface']) !== '') {
                             $surfaceVal = $data['surface'];

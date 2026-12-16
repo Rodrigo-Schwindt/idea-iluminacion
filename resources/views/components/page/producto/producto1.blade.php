@@ -25,6 +25,7 @@
     @include('partials.product-downloads')
   </div>
   <div class="px-[26px] mx-auto max-[1199px]:px-4">
+    @include('components.page.proyectos-producto')
     @include('components.page.articulos')
   </div>
   

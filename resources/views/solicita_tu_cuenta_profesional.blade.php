@@ -98,7 +98,7 @@
 
         <ul class="p-0 list-none flex flex-col gap-4">
           <li><input type="checkbox" name="terminos" class="mr-2"> <strong>Acepto <a href="#" id="open-terminos-modal" style="color: #BC6935; text-decoration: underline; cursor: pointer;">Términos y Condiciones</a></strong></li>
-          <li><input type="checkbox" name="novadades" class="mr-2"> <strong>Deseo recibir novedades</strong></li>
+          <li><input type="checkbox" name="novedades" class="mr-2"> <strong>Deseo recibir novedades</strong></li>
         </ul>
 
         <div>

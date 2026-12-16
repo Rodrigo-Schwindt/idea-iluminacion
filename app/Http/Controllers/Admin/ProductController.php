@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Support\OcultamientoJerarquico;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 
@@ -15,7 +16,7 @@ class ProductController extends Controller
         $modoOrden = $request->boolean('modo_orden');
 
         if ($modoOrden) {
-            $products = Product::whereNull('codigo_agrupa')
+            $products = Product::raices()
                 ->when($request->search, fn($q, $s) => $q->search($s))
                 ->orderByRaw("CASE WHEN sort_order IS NULL OR sort_order = '' THEN 1 ELSE 0 END")
                 ->orderByRaw("LENGTH(sort_order)")
@@ -160,7 +161,14 @@ class ProductController extends Controller
             $validated['sort_order'] = $validated['sort_order'] ?: null;
         }
 
+        if ((bool) $product->is_active !== $validated['is_active']) {
+            $validated['oculto_por_jerarquia'] = false;
+        }
+
         $product->update($validated);
+
+        $cascada = OcultamientoJerarquico::aplicar();
+        $product->refresh();
 
         if ($product->isPadre()) {
             $folder = $product->product_folder;
@@ -203,7 +211,22 @@ class ProductController extends Controller
         $backQuery = $request->input('_back_query', '');
         $redirectUrl = route('admin.products.index') . ($backQuery ? '?' . $backQuery : '');
 
-        return redirect($redirectUrl)->with('success', 'Producto actualizado correctamente');
+        $mensaje = 'Producto actualizado correctamente.';
+
+        if ($cascada['ocultados'] > 0) {
+            $mensaje .= " Se ocultaron {$cascada['ocultados']} productos que dependen de él.";
+        }
+
+        if ($cascada['restaurados'] > 0) {
+            $mensaje .= " Se volvieron a mostrar {$cascada['restaurados']} productos que dependen de él.";
+        }
+
+        if ($product->oculto_por_jerarquia) {
+            $ancestro = OcultamientoJerarquico::ancestroOculto($product);
+            $mensaje .= ' Sigue oculto porque '.($ancestro?->display_title ?? 'un producto superior').' está inactivo.';
+        }
+
+        return redirect($redirectUrl)->with('success', $mensaje);
     }
 
     public function destroy(Product $product)

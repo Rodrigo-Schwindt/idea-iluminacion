@@ -174,6 +174,8 @@
 .search-dropdown-input-wrap i { color: #fff; font-size: 16px; }
 #search-input { flex: 1; background: transparent; border: none; color: #fff; font-size: 16px; font-weight: 400; padding: 4px 0; outline: none; }
 #search-input::placeholder { color: #fff; }
+.search-see-all { display: block; grid-column: 1 / -1; margin-top: 12px; padding: 10px 0; color: #fff; font-size: 14px; text-align: right; text-decoration: none; opacity: 0.85; }
+.search-see-all:hover { color: #BC6935; opacity: 1; }
 .search-dropdown-close { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 24px; cursor: pointer; padding: 0 4px; line-height: 1; }
 .search-dropdown-close:hover { color: #fff; }
 .search-dropdown-results { max-height: 350px; overflow-y: scroll; margin-top: 10px; padding-right: 4px; }
@@ -368,6 +370,14 @@
         showHeader();
 
         if (searchInput) {
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter') return;
+                const query = searchInput.value.trim();
+                if (query.length < 2) return;
+                e.preventDefault();
+                window.location.href = `/productos?buscar=${encodeURIComponent(query)}`;
+            });
+
             searchInput.addEventListener('input', (e) => {
                 clearTimeout(debounceTimer);
                 const query = e.target.value.trim();
@@ -391,7 +401,9 @@
                                     <h4>${p.name || 'Sin nombre'}</h4>
                                 </div>
                             </a>
-                        `).join('');
+                        `).join('') + `
+                            <a href="/productos?buscar=${encodeURIComponent(query)}" class="search-see-all">Ver todos los resultados para «${query.replace(/[<>&"]/g, '')}» →</a>
+                        `;
                     })
                     .catch(() => { loader.style.display = 'none'; });
                 }, 300);

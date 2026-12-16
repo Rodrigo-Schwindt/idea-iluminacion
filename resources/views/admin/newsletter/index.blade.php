@@ -351,6 +351,12 @@
   border: 1px solid #fecaca;
 }
 
+.toast-message.warning {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
 @media (max-width: 1024px) {
   .newsletter-grid {
     grid-template-columns: 1fr;

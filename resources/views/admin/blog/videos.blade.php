@@ -89,12 +89,15 @@
                         <td>
                             <div class="video-preview-wrapper">
                                 @if ($item->img2)
-                                <img src="{{ asset($item->img2) }}" alt="{{ $item->content1 }}" style="width:100%;height:100%;object-fit:cover;">
+                                <img src="{{ \App\Support\Media::url($item->img2) }}" alt="{{ $item->content1 }}" style="width:100%;height:100%;object-fit:cover;">
                                 @elseif ($item->img1)
-                                <video src="{{ asset($item->img1) }}"></video>
+                                <video src="{{ \App\Support\Media::url($item->img1) }}#t=0.1" muted playsinline preload="metadata"></video>
                                 @endif
                                 <div class="play-overlay"><i class="fas fa-play"></i></div>
                             </div>
+                            @unless ($item->img1)
+                            <span class="modern-badge danger">Sin video cargado</span>
+                            @endunless
                         </td>
                         <td><h5 class="row-title">{{$item->content1}}</h5></td>
                         <td class="text-right">
@@ -143,12 +146,13 @@
                 <div class="form-group-modern">
                     <label class="form-label">Archivo de Video</label>
                     <div class="file-upload-wrapper">
-                        <input type="file" name="img1" class="file-input" id="video_file" accept="video/*">
+                        <input type="file" name="img1" class="file-input" id="video_file" accept="video/*,.mp4,.m4v,.mov,.qt,.webm,.ogv,.ogg,.avi,.mkv,.flv,.f4v,.wmv,.asf,.mpg,.mpeg,.mpe,.m2v,.ts,.mts,.m2ts,.3gp,.3g2,.divx,.vob,.rm,.rmvb,.mxf,.dv,.swf">
                         <label for="video_file" class="file-label">
                             <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                             <span class="file-text">Seleccionar Video</span>
                         </label>
                     </div>
+                    <small class="file-hint">MP4, MOV, WEBM, OGV, AVI, MKV, FLV, WMV, MPEG, 3GP y más. Tamaño máximo: 50 MB.</small>
                 </div>
 
                 <div class="form-group-modern">
@@ -209,6 +213,7 @@
 .file-label:hover { border-color: var(--primary-color); color: var(--primary-color); background: rgba(188, 105, 53, 0.1); }
 .upload-icon { width: 20px; height: 20px; stroke-width: 2; }
 
+.file-hint { display: block; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
 .image-preview-card { margin-top: 16px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); }
 .preview-img { width: 100%; height: 200px; object-fit: cover; }
 
@@ -232,6 +237,7 @@
 
 .modern-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
 .modern-badge.neutral { background: #f3f4f6; color: var(--text-secondary); }
+.modern-badge.danger { display: inline-block; margin-top: 6px; background: #fee2e2; color: #b91c1c; }
 
 .modern-modal .modal-content { border: none; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
 .modern-modal .modal-header { border-bottom: 1px solid var(--border-color); padding: 24px; }
@@ -288,14 +294,32 @@ $(document).ready(function() {
         $('#cover_preview_wrap').hide();
     });
 
+    const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+
     $('.file-input').on('change', function() {
-        const fileName = $(this).val().split('\\').pop();
-        if (fileName) $(this).siblings('.file-label').find('.file-text').text(fileName);
+        const input = this;
+        const file = input.files && input.files[0];
+
+        if (file && file.size > MAX_UPLOAD_BYTES) {
+            alert('El archivo "' + file.name + '" pesa ' + (file.size / 1048576).toFixed(1) + ' MB y supera el máximo permitido de 50 MB.');
+            $(input).val('');
+            $(input).siblings('.file-label').find('.file-text').text($(input).attr('id') === 'video_file' ? 'Seleccionar Video' : 'Seleccionar Imagen');
+            $(input).trigger('upload:rejected');
+            return;
+        }
+
+        const fileName = $(input).val().split('\\').pop();
+        if (fileName) $(input).siblings('.file-label').find('.file-text').text(fileName);
+    });
+
+    $('#cover_file').on('upload:rejected', function() {
+        $('#cover_preview_img').attr('src', '');
+        $('#cover_preview_wrap').hide();
     });
 
     $('#cover_file').on('change', function() {
         const file = this.files[0];
-        if (file) {
+        if (file && file.size <= MAX_UPLOAD_BYTES) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 $('#cover_preview_img').attr('src', e.target.result);

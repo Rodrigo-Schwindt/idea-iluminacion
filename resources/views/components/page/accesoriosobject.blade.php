@@ -41,6 +41,8 @@
     @endforeach
 </div>
 
+@include('components.page.codigos-accesorios')
+
 @push('css')
 <style>
 .accesoriosobject-carousel .slick-dots {

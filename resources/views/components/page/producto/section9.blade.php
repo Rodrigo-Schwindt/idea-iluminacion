@@ -1,7 +1,7 @@
 @if($category && $category->custom_image)
 <section class="w-full bg-white pt-[128px] max-[1199px]:pt-[56px] prod-anim">
-    <div class="flex items-start gap-[48px] max-[1199px]:flex-col max-[1199px]:gap-[28px]">
-        <div class="w-full flex flex-col">
+    <div class="flex items-start gap-[24px] max-[1199px]:flex-col max-[1199px]:gap-[28px]">
+        <div class="w-full flex flex-col s9-text-col">
             @if($category->custom_title)
                 <h2 class="text-black text-[48px] max-[1199px]:text-[28px] font-normal leading-normal mb-[20px] max-[1199px]:mb-[20px]">
                     {{ $category->custom_title }}
@@ -24,7 +24,7 @@
 
         </div>
 
-        <div class="w-full">
+        <div class="w-full s9-img-col">
             {{-- Contenedor del Carrusel --}}
             <div class="carousel-container-custom">
                 <div class="carousel-track-custom" id="track-{{ $category->id }}">
@@ -64,6 +64,26 @@
 .note-editable h5, .note-editable h5 span { font-size: 24px !important; margin: 1.2em 0 !important; line-height: 1.4 !important; }
 .note-editable h6, .note-editable h6 span { font-size: 16px !important; margin: 1.4em 0 !important; line-height: 1.4 !important; }
 .note-editable p, .note-editable p span { margin: 0 0 10px !important; font-size: 20px !important; }
+
+@media (min-width: 1200px) {
+    .s9-text-col {
+        flex: 1 !important;
+        text-align: right !important;
+        align-items: flex-end !important;
+    }
+    .s9-text-col .mt-auto {
+        margin-left: auto !important;
+    }
+    .s9-img-col {
+        flex: 1 !important;
+    }
+    .s9-img-col .carousel-container-custom {
+        width: 100% !important;
+    }
+    .s9-img-col .carousel-slide-custom img {
+        width: 100% !important;
+    }
+}
 
 .carousel-container-custom {
         position: relative;
@@ -147,6 +167,24 @@
     .dot-custom.active {
         background-color: #BC6935 !important;
     }
+
+.s9-img-col .carousel-container-custom {
+    width: 100% !important;
+    height: 500px !important;
+    max-height: 500px !important;
+}
+
+.s9-img-col .carousel-slide-custom img {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 1199px) {
+    .s9-img-col .carousel-container-custom {
+        height: 300px !important;
+        max-height: 300px !important;
+    }
+}
 </style>
 
 <script>

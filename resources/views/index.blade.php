@@ -9,7 +9,10 @@
   @foreach($sections as $section)
     <div class="flex items-center parallax js-parallax-banner {{ $loop->first ? 'parallax-first' : '' }}"
       data-banner-index="{{ $loop->iteration }}"
-      style="background-image: url({{ asset($section->img1) }}); z-index: {{ $loop->index + 1 }};">
+      style="{{ \App\Support\Media::backgroundStyle($section->img1) }} z-index: {{ $loop->index + 1 }};">
+      @if (\App\Support\Media::isVideo($section->img1))
+      <video class="parallax-video" src="{{ \App\Support\Media::url($section->img1) }}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+      @endif
       <div class="parallax-inner text-white " style="z-index: 100">
         <div class="text-white text-[15px] font-semibold leading-normal ">
           {!! $section->content1 !!}
@@ -27,7 +30,10 @@
 
   <div class="flex items-center parallax js-parallax-banner"
     data-banner-index="{{ $stackIndex + 1 }}"
-    style="background-image: url({{asset($seccion4->img1)}}); z-index: {{ $stackIndex + 1 }};">
+    style="{{ \App\Support\Media::backgroundStyle($seccion4->img1) }} z-index: {{ $stackIndex + 1 }};">
+      @if (\App\Support\Media::isVideo($seccion4->img1))
+      <video class="parallax-video" src="{{ \App\Support\Media::url($seccion4->img1) }}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+      @endif
     <div class="parallax-inner text-white" style="z-index: 100">
       <div class="text-white text-[15px] font-semibold leading-normal">
         {!! $seccion4->content1 !!}
@@ -43,7 +49,10 @@
 
   <div class="flex items-center parallax js-parallax-banner"
     data-banner-index="{{ $stackIndex + 2 }}"
-    style="background-image: url({{asset($seccion5->img1)}}); z-index: {{ $stackIndex + 2 }};">
+    style="{{ \App\Support\Media::backgroundStyle($seccion5->img1) }} z-index: {{ $stackIndex + 2 }};">
+      @if (\App\Support\Media::isVideo($seccion5->img1))
+      <video class="parallax-video" src="{{ \App\Support\Media::url($seccion5->img1) }}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+      @endif
     <div class="parallax-inner text-white" style="z-index: 100">
       <div class="text-white text-[15px] font-semibold leading-normal">
         {!! $seccion5->content1 !!}
@@ -60,7 +69,10 @@
   @if($blog)
   <div class="flex items-center parallax js-parallax-banner"
     data-banner-index="{{ $stackIndex + 3 }}"
-    style="background-image: url({{asset($blog->img1)}}); z-index: {{ $stackIndex + 3 }};">
+    style="{{ \App\Support\Media::backgroundStyle($blog->img1) }} z-index: {{ $stackIndex + 3 }};">
+      @if (\App\Support\Media::isVideo($blog->img1))
+      <video class="parallax-video" src="{{ \App\Support\Media::url($blog->img1) }}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+      @endif
     <div class="parallax-inner text-white" style="z-index: 100">
       <div class="mb-4" style="font-size: 16px">{{ $blog->content1 }}</div>
       <h1 class="mb-4 ">BLOG</h1>
@@ -215,6 +227,18 @@
     overflow: hidden;
     background-size: cover;
     background-position: center;
+    background-color: #1a1a1a;
+  }
+
+  .parallax-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
   }
 
   .hcontent1 {
@@ -313,6 +337,21 @@
   const currentBannerEl = document.getElementById('bannerCurrent');
   const totalBannerEl = document.getElementById('bannerTotal');
   const modal = document.getElementById('ModalNota');
+
+  const bannerVideos = Array.from(document.querySelectorAll('.parallax-video'));
+  if (bannerVideos.length) {
+    const videoObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.play().catch(function () {});
+        } else {
+          entry.target.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+
+    bannerVideos.forEach(function (video) { videoObserver.observe(video); });
+  }
 
   let bannerOffsets = [];
   let bannerStep = window.innerHeight;

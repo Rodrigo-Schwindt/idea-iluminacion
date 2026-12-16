@@ -8,8 +8,9 @@
 @endphp
 
 <form id="filter-form">
+  <input type="hidden" name="buscar" id="buscar-input" value="{{ request('buscar') }}">
   <div class="filters-reset-slot" aria-live="polite">
-    <div id="active-filters-row" class="active-filters-row{{ $hasFilters ? ' is-visible' : '' }}">
+    <div id="active-filters-row" class="active-filters-row{{ ($hasFilters || filled(request('buscar'))) ? ' is-visible' : '' }}">
       <button type="button" id="clear-filters-btn" class="clear-filters-link">Borrar filtros</button>
       <div id="active-filter-tags" class="active-filter-tags-wrap"></div>
     </div>

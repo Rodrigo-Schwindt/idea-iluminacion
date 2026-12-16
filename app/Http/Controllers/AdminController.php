@@ -9,6 +9,20 @@ class AdminController extends Controller
 {
     public function store(Request $request)
     {
+        $request->validate([
+            'img1' => 'nullable|file|max:51200',
+            'img2' => 'nullable|file|max:51200',
+            'img3' => 'nullable|file|max:51200',
+            'img4' => 'nullable|file|max:51200',
+            'icon' => 'nullable|file|max:51200',
+        ], [
+            'img1.max' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+            'img2.max' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+            'img3.max' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+            'img4.max' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+            'icon.max' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+        ]);
+
         $redirect = true;
         $data = $request->all();
         

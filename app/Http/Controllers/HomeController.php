@@ -24,6 +24,12 @@ class HomeController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'sections.*.img1' => 'nullable|file|max:51200',
+        ], [
+            'sections.*.img1.max' => 'El archivo supera el tamaño máximo permitido (50 MB).',
+        ]);
+
         if (!$request->has('sections') || !is_array($request->sections)) {
             return back()->with('error', 'No se encontraron secciones para guardar');
         }

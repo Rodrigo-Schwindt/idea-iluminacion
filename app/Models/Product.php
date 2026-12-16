@@ -31,9 +31,14 @@ class Product extends Model
         'sample_available',
         'disponible',
         'last_sync_at',
+        'pimcore_missing_at',
+        'pimcore_missing_count',
         'product_category_id',
         'family_name',
         'product_folder',
+        'abuelo_folder',
+        'is_abuelo',
+        'oculto_por_jerarquia',
         'dim_value',
         'driver_format',
         'template',
@@ -44,9 +49,13 @@ class Product extends Model
         'pimcore_data' => 'array',
         'price' => 'decimal:2',
         'is_active' => 'boolean',
+        'is_abuelo' => 'boolean',
+        'oculto_por_jerarquia' => 'boolean',
         'sample_available' => 'boolean',
         'disponible' => 'boolean',
         'last_sync_at' => 'datetime',
+        'pimcore_missing_at' => 'datetime',
+        'pimcore_missing_count' => 'integer',
         'template' => 'integer',
     ];
 
@@ -108,6 +117,84 @@ class Product extends Model
     public function isPadre(): bool
     {
         return is_null($this->codigo_agrupa);
+    }
+
+    public function getDescargasPimcore(): array
+    {
+        $data = $this->pimcore_data ?? [];
+
+        $url = function ($asset) {
+            $items = is_array($asset) && array_is_list($asset) ? $asset : [$asset];
+
+            foreach ($items as $item) {
+                if (!empty($item['fullpath'])) {
+                    return 'https://pim.ideailuminacion.com.ar'.$item['fullpath'];
+                }
+            }
+
+            return null;
+        };
+
+        return [
+            'cad' => $url($data['cadBlocks'][0]['element'] ?? null),
+            'ies' => $url($data['photometricCurves'] ?? null),
+            'two_d' => $url($data['twoDImage'] ?? null),
+            'instrucciones' => $url($data['InstallationsInstructions'] ?? null),
+            'catalogo' => $url($data['sticker'] ?? null),
+        ];
+    }
+
+    public function esAbuelo(): bool
+    {
+        return (bool) $this->is_abuelo;
+    }
+
+    public function tieneAbuelo(): bool
+    {
+        return !is_null($this->abuelo_folder);
+    }
+
+    public function abuelo()
+    {
+        return $this->belongsTo(Product::class, 'abuelo_folder', 'product_folder');
+    }
+
+    public function padresDelAbuelo()
+    {
+        return $this->hasMany(Product::class, 'abuelo_folder', 'product_folder')
+            ->whereNull('codigo_agrupa');
+    }
+
+    public function getPrimerPadreDelAbuelo()
+    {
+        if (!$this->esAbuelo() || !$this->product_folder) {
+            return null;
+        }
+
+        return static::where('is_active', true)
+            ->padres()
+            ->where('abuelo_folder', $this->product_folder)
+            ->orderBy('name', 'ASC')
+            ->first();
+    }
+
+    public function getPrimerNieto()
+    {
+        $actual = $this;
+        $visitados = [];
+
+        while ($actual->esAbuelo() && !isset($visitados[$actual->id])) {
+            $visitados[$actual->id] = true;
+            $siguiente = $actual->getPrimerPadreDelAbuelo();
+
+            if (!$siguiente) {
+                return null;
+            }
+
+            $actual = $siguiente;
+        }
+
+        return $actual->getPrimerHijo() ?? $actual;
     }
 
     public function esVariante(): bool
@@ -194,7 +281,7 @@ class Product extends Model
     protected function displayTitle(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->custom_title ?? $this->name
+            get: fn () => $this->custom_title ?? $this->name ?? $this->key
         );
     }
 
@@ -260,6 +347,18 @@ class Product extends Model
     public function scopeVariantes($query)
     {
         return $query->whereNotNull('codigo_agrupa');
+    }
+
+
+    public function scopeAbuelos($query)
+    {
+        return $query->where('is_abuelo', true);
+    }
+
+
+    public function scopeRaices($query)
+    {
+        return $query->whereNull('codigo_agrupa')->whereNull('abuelo_folder');
     }
 
 

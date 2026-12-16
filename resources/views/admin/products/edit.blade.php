@@ -294,6 +294,18 @@
           <span class="checkbox-custom-inline"></span>
           <span class="checkbox-text">Producto activo</span>
         </label>
+        @if($product->oculto_por_jerarquia)
+          @php $ancestroOculto = \App\Support\OcultamientoJerarquico::ancestroOculto($product); @endphp
+          <div style="background: #FFF4E5; border-left: 3px solid #BC6935; padding: 10px 12px; border-radius: 4px; font-size: 13px; color: #5a3a1a;">
+            Oculto automáticamente porque
+            @if($ancestroOculto)
+              <a href="{{ route('admin.products.edit', $ancestroOculto) }}" style="color: #BC6935; font-weight: 600;">{{ $ancestroOculto->display_title }}</a>
+            @else
+              un producto superior
+            @endif
+            está inactivo. Para mostrarlo, activá ese producto.
+          </div>
+        @endif
         <label for="disponible" class="checkbox-label-inline">
           <input type="checkbox" id="disponible" name="disponible" class="checkbox-input-inline disponible-check" value="1"
             {{ old('disponible', $product->disponible ?? true) ? 'checked' : '' }}>

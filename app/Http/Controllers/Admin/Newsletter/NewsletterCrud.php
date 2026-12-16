@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Cliente;
 use App\Models\Content;
 use App\Mail\NewsletterMail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class NewsletterCrud extends Controller
@@ -108,19 +109,31 @@ class NewsletterCrud extends Controller
             ->where('email', '<>', '')
             ->pluck('email');
         $sent = 0;
+        $fallidos = [];
 
         foreach ($emails as $email) {
-            Mail::to($email)->send(new NewsletterMail($subject, $message, $prepared, $adminEmail));
-            $sent++;
+            try {
+                Mail::to($email)->send(new NewsletterMail($subject, $message, $prepared, $adminEmail));
+                $sent++;
+            } catch (\Throwable $e) {
+                $fallidos[] = $email;
+                Log::warning('Newsletter: no se pudo enviar', ['email' => $email, 'error' => $e->getMessage()]);
+            }
         }
 
         foreach ($prepared as $a) {
             if (file_exists($a['path'])) unlink($a['path']);
         }
 
+        $mensaje = "Newsletter enviado a $sent suscriptores";
+
+        if ($fallidos) {
+            $mensaje .= '. No se pudo enviar a '.count($fallidos).': '.implode(', ', array_slice($fallidos, 0, 5)).(count($fallidos) > 5 ? '…' : '');
+        }
+
         return redirect()->route('admin.newsletter')->with('toast', [
-            'message' => "Newsletter enviado a $sent suscriptores",
-            'type' => 'success'
+            'message' => $mensaje,
+            'type' => $fallidos ? ($sent ? 'warning' : 'error') : 'success'
         ]);
     }
 }
