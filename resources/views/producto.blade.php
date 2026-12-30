@@ -1,4 +1,7 @@
 @extends('layouts.apppage')
+@section('title', $product->product_folder ? basename($product->product_folder) : $product->display_title)
+@section('description', \App\Support\Seo::texto($product->display_description) ?: \App\Support\Seo::texto($category?->category_description))
+@section('og_image', (string) $product->display_image)
 
 @section('content')
 

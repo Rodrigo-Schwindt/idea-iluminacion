@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Blog')
 
 @section('content')
 <div id="tabs" class="my-5">
@@ -45,7 +46,7 @@
             <div class="modal-body">
                 <div class="modal-header flex-column border-0">
                     <div class="bg-gray-1 mt-4 py-4 px-5 text-center w-100">
-                        <h1 class="modal-title fs-5" id="tituloModal" style="font-size: 40px !important; line-height: 40px;"></h1>
+                        <h2 class="modal-title fs-5" id="tituloModal" style="font-size: 40px !important; line-height: 40px;"></h2>
                     </div>
                 </div>
                 <div class="mx-auto" id="contentModal" style="width: 90%;">
@@ -180,8 +181,9 @@
 
     function modalContent(blog, contents) {
         let texto = ''
+        const altNota = String(blog.content1 || 'Blog Idea Iluminación').replace(/"/g, '&quot;')
         if (blog.img2)
-            texto += `<img src="${blog.img2}" class="img-fluid d-block mb-5" style="object-fit:cover; height:257px;">`
+            texto += `<img alt="${altNota}" src="${blog.img2}" class="img-fluid d-block mb-5" style="object-fit:cover; height:257px;">`
 
         texto += `<div class="mb-3 p-4" style="background-color: #F7F7F7; border-radius:5px;">`
 
@@ -189,7 +191,7 @@
             texto += `<div class="mb-3 contenidoblog">`
             texto += `${element.content1}`
             if (element.img1)
-                texto += `<img src="${element.img1}" class="img-fluid d-block my-4 mx-auto" style="object-fit:cover; width: 90% !important;">`
+                texto += `<img alt="${altNota}" src="${element.img1}" class="img-fluid d-block my-4 mx-auto" style="object-fit:cover; width: 90% !important;">`
             texto += `</div>`
         });
 

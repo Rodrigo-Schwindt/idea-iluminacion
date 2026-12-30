@@ -717,11 +717,11 @@ function renderFolderImages() {
     }
     let html = '';
     if (images.length === 1) {
-      html = `<div class="folder-image-cell w-full h-full"><img src="${images[0]}" class="w-full h-full object-cover"></div>`;
+      html = `<div class="folder-image-cell w-full h-full"><img src="${images[0]}" alt="Imagen del tablero" class="w-full h-full object-cover"></div>`;
     } else if (images.length === 2) {
-      html = `<div class="grid grid-cols-2 gap-1 h-full"><div class="folder-image-cell"><img src="${images[0]}" class="w-full h-full object-cover"></div><div class="folder-image-cell"><img src="${images[1]}" class="w-full h-full object-cover"></div></div>`;
+      html = `<div class="grid grid-cols-2 gap-1 h-full"><div class="folder-image-cell"><img src="${images[0]}" alt="Imagen del tablero" class="w-full h-full object-cover"></div><div class="folder-image-cell"><img src="${images[1]}" alt="Imagen del tablero" class="w-full h-full object-cover"></div></div>`;
     } else {
-      html = `<div class="grid grid-cols-2 grid-rows-2 gap-1 h-full"><div class="folder-image-cell row-span-2"><img src="${images[0]}" class="w-full h-full object-cover"></div><div class="folder-image-cell"><img src="${images[1]}" class="w-full h-full object-cover"></div><div class="folder-image-cell"><img src="${images[2]}" class="w-full h-full object-cover"></div></div>`;
+      html = `<div class="grid grid-cols-2 grid-rows-2 gap-1 h-full"><div class="folder-image-cell row-span-2"><img src="${images[0]}" alt="Imagen del tablero" class="w-full h-full object-cover"></div><div class="folder-image-cell"><img src="${images[1]}" alt="Imagen del tablero" class="w-full h-full object-cover"></div><div class="folder-image-cell"><img src="${images[2]}" alt="Imagen del tablero" class="w-full h-full object-cover"></div></div>`;
     }
     container.html(html);
   });
@@ -808,12 +808,12 @@ function renderFolderProducts(products) {
           <div class="relative h-[365px] overflow-hidden flex items-center justify-center" style="height: 365px; overflow: hidden;">
             <img src="${imageUrl}" 
                  class="img-1 block h-full w-full object-cover transition-opacity duration-300" 
-                 alt="${product.name || ''}">
+                 alt="${product.name || 'Producto'}">
             
             ${hasHover ? `
               <img src="${product.inspirational_image_url}"
                    class="img-2 absolute inset-0 w-full h-full object-cover transition-opacity duration-300"
-                   alt="${product.name || ''}"
+                   alt="${product.name || 'Producto'}"
                    style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
             ` : ''}
           </div>

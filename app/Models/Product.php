@@ -367,6 +367,7 @@ class Product extends Model
         return $query->where(function($q) use ($search) {
             $q->where('name', 'like', "%{$search}%")
               ->orWhere('code', 'like', "%{$search}%")
+              ->orWhere('key', 'like', "%{$search}%")
               ->orWhere('custom_title', 'like', "%{$search}%");
         });
     }

@@ -1,4 +1,6 @@
 @extends('layouts.apppage')
+@section('title', 'Mi cuenta')
+@section('noindex', '1')
 @section('content')
 
 <div class="bg-[#D9D9D9]">

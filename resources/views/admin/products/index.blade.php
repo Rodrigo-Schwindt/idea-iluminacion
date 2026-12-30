@@ -92,6 +92,7 @@
             <option value="">Tipo (todos)</option>
             <option value="padre" {{ request('tipo') === 'padre' ? 'selected' : '' }}>Solo padres</option>
             <option value="variante" {{ request('tipo') === 'variante' ? 'selected' : '' }}>Solo variantes</option>
+            <option value="abuelo" {{ request('tipo') === 'abuelo' ? 'selected' : '' }}>Solo abuelos</option>
           </select>
           <button type="submit" class="btn-primary-modern">Filtrar</button>
           <a href="{{ route('admin.products.index') }}" class="btn-secondary-modern">Limpiar</a>

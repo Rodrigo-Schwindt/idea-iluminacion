@@ -214,6 +214,7 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/2.3.5/css/dataTables.dataTables.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
+  .mapa-claro { filter: grayscale(1) brightness(1.06) contrast(0.92); }
 :root {
     --primary-color: #BC6935;
     --primary-hover: #a35729;
@@ -387,10 +388,10 @@ function initPreviewMap() {
     const map = L.map('preview-map').setView(defaultCenter, 5);
     const localMarkerMap = new Map();
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        className: 'mapa-claro',
+        maxZoom: 19
     }).addTo(map);
 
     const escapeHtml = value => String(value || '')

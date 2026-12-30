@@ -97,7 +97,7 @@
       @foreach ($agenda3 as $item)
       <div class="col-sm-12 col-md-4 mb-3">
         <a href="{{$item->content3}}" target="_blank" class="text-decoration-none">
-          <img src="{{ asset($item->img1) }}" class="img-fluid mb-3 agenda-card-img" style="height: 460px; border-radius:6px">
+          <img src="{{ asset($item->img1) }}" alt="{{ $item->content1 }}" class="img-fluid mb-3 agenda-card-img" style="height: 460px; border-radius:6px">
           <div class="" style="color: #757575">
             <h6><strong>{{$item->content1}}</strong></h6>
             <p>{{$item->content2}}</p>
@@ -115,7 +115,7 @@
       @foreach ($agenda5 as $item)
       <div class="col-sm-12 col-md-4 mb-3">
         <a @if ($item->content3) href="/contacto?fecha={{ date_format(new DateTime($item->content3), 'Y-m-d') }}" @endif target="_blank"  class="text-decoration-none">
-          <img src="{{ asset($item->img1) }}" class="img-fluid mb-3 agenda-card-img"
+          <img src="{{ asset($item->img1) }}" alt="{{ $item->content1 }}" class="img-fluid mb-3 agenda-card-img"
             style="height: 460px; border-radius:6px">
           <div class="" style="color: #757575">
             <h6><strong>

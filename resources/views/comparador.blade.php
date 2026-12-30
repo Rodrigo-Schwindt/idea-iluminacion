@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Comparador de productos')
 @section('content')
 <div class="flex justify-center items-center comparador-top-banner" style="background: linear-gradient(90deg, #D9D9D9 0%, #C5C5C5 100%); height:505px">
   <div class="hero">
@@ -111,7 +112,7 @@
           <h4 class="comparison-product-title"></h4>
         </div>
         <div class="text-center">
-          <img class="product-image block mx-auto" style="max-width: 354px; height:186px; object-fit:contain">
+          <img alt="Imagen del producto" class="product-image block mx-auto" style="max-width: 354px; height:186px; object-fit:contain">
         </div>
 
         <div class="product-colors pt-6">
@@ -197,7 +198,7 @@
       </div>
     </div>
     <div class="w-full md:w-5/12 p-0 imagenPegada comparador-cta-media-wrap">
-      <img src="{{ asset($section2->img1) }}" style="height: 361px" class="w-full comparador-cta-media">
+      <img src="{{ asset($section2->img1) }}" alt="Comparador de productos Idea Iluminación" style="height: 361px" class="w-full comparador-cta-media">
     </div>
   </div>
 </div>
@@ -888,7 +889,7 @@ nav[aria-label="Paginación de productos"] {
         $display.find('.comparison-product-title').text(productTitle);
         $display.find('.product-power').text(data.power ? data.power + 'W' : '-');
         $display.find('.product-flux').text(data.flux || '-');
-        $display.find('.product-lmw').text(data.lmW || '-');
+        $display.find('.product-lmw').text(data.lmW ? (isNaN(parseFloat(data.lmW)) ? data.lmW : Math.round(parseFloat(data.lmW))) : '-');
         $display.find('.product-ugr').text(data.ugrValue || '-');
         $display.find('.product-angle').text(data.angle || '-');
         $display.find('.product-cri').text(data.criValue || '-');
@@ -993,7 +994,7 @@ nav[aria-label="Paginación de productos"] {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-[24px] mb-8">
                     <div class="text-center ${layout}">
                         <div class="p-4 h-[500px] bg-[#fff] rounded-lg">
-                            <img src="${imageUrl}" class="h-full w-full object-contain">
+                            <img src="${imageUrl}" alt="${String(product.name || 'Producto').replace(/"/g, '&quot;')}" class="h-full w-full object-contain">
                         </div>
                     </div>
                     <div>
@@ -1109,7 +1110,7 @@ nav[aria-label="Paginación de productos"] {
                             <div class="inspiracion-grid-item">
                                 <a href="/${insp.image}" data-lightbox="inspiracion-comparador" class="d-block card-image" style="overflow: hidden;">
                                     <div style="height: 365px; overflow: hidden;">
-                                        <img src="/${insp.image}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${insp.title || ''}">
+                                        <img src="/${insp.image}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${insp.title || 'Inspiración Idea Iluminación'}">
                                     </div>
                                 </a>
                             </div>
@@ -1122,7 +1123,7 @@ nav[aria-label="Paginación de productos"] {
                             <div class="inspiracion-slide-item">
                                 <a href="/${insp.image}" data-lightbox="inspiracion-comparador" class="d-block card-image" style="overflow: hidden;">
                                     <div style="height: 365px; overflow: hidden;">
-                                        <img src="/${insp.image}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${insp.title || ''}">
+                                        <img src="/${insp.image}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${insp.title || 'Inspiración Idea Iluminación'}">
                                     </div>
                                 </a>
                             </div>

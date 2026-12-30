@@ -47,6 +47,7 @@ class ProductController extends Controller
             ))
             ->when($request->tipo === 'padre', fn($q) => $q->whereNull('codigo_agrupa'))
             ->when($request->tipo === 'variante', fn($q) => $q->whereNotNull('codigo_agrupa'))
+            ->when($request->tipo === 'abuelo', fn($q) => $q->where('is_abuelo', true))
             ->latest('last_sync_at')
             ->paginate(25);
 

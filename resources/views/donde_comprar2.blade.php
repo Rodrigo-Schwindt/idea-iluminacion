@@ -1,4 +1,6 @@
 @extends('layouts.apppage')
+@section('title', 'Dónde comprar')
+@section('description', 'Encontrá los puntos de venta de Idea Iluminación.')
 @section('content')
 <div class="row">
     <!-- Mapa -->

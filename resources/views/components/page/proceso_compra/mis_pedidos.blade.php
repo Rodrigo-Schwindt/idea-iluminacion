@@ -18,7 +18,7 @@
                 <tr style="vertical-align:middle">
                     <td class="px-4 border-b border-[#EDEDED]">
                         <div class="rounded-[10px] bg-[#F5F5F5] w-[80px] h-[80px] my-[9px] flex items-center justify-center">
-                            <img src="{{ asset('/list.svg') }}" class="w-[43px] h-[43px] rounded-[8px] object-cover">
+                            <img src="{{ asset('/list.svg') }}" alt="Mis pedidos" class="w-[43px] h-[43px] rounded-[8px] object-cover">
                         </div>
                     </td>
                     <td class="text-black text-[16px] font-semibold border-b border-[#EDEDED]">

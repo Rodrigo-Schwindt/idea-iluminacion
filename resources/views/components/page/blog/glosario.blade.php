@@ -7,7 +7,7 @@
         </div>
       </div>
       <div class="col-sm-12 col-md-5 imagenPegada p-0 glosario-hero-media-wrap">
-        <img class="object-fit-cover img-fluid w-100 glosario-hero-media"
+        <img alt="Glosario" class="object-fit-cover img-fluid w-100 glosario-hero-media"
           src="{{ asset('img/719d460ca4571bc2d898538fd51f12a804da8b1d1.png') }}">
       </div>
     </div>

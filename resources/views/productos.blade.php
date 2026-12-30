@@ -1,4 +1,8 @@
 @extends('layouts.apppage')
+@section('title', isset($grupo) ? $grupo->display_title : 'Productos')
+@if(isset($grupo) && \App\Support\Seo::texto($grupo->display_description) !== '')
+@section('description', \App\Support\Seo::texto($grupo->display_description))
+@endif
 
 @section('content')
 <div class="flex max-[770px]:flex-col py-5 fade-in px-6">
@@ -15,7 +19,7 @@
           @endif
         @endforeach
       </nav>
-      <h4 class="mb-4 text-black text-[20px] font-semibold leading-normal">{{ mb_strtoupper($grupo->display_title) }}</h4>
+      <h1 class="mb-4 text-black text-[20px] font-semibold leading-normal">{{ mb_strtoupper($grupo->display_title) }}</h1>
       <a href="{{ $migas[$migas->count() - 2]['url'] }}" class="inline-flex items-center gap-2 mb-6 text-[14px] text-[#BC6935] no-underline hover:opacity-70">
         <span aria-hidden="true">←</span> Volver
       </a>

@@ -1,4 +1,7 @@
 @extends('layouts.apppage')
+@section('title', \App\Support\Seo::texto($section1->content1, 70))
+@section('description', \App\Support\Seo::texto($section2?->content1) ?: \App\Support\Seo::texto($section1->content1))
+@section('og_image', $section1->img1 ? asset($section1->img1) : '')
 @section('content')
 <div class="hero" style="background-image: url({{ asset($section1->img1) }})">
   <div class="text-center text-white hero-text-block" style="width: 500px; font-size:45px">
@@ -34,7 +37,7 @@
     </style>
     <div class="col-sm-12 col-md-5 section2-right">
       @if($section2?->img1)
-      <img src="{{ asset($section2->img1) }}" alt="{{ $section2->title1 }}" class="img-fluid section2-img w-full" style="height: 567px; border-radius:4px">
+      <img src="{{ asset($section2->img1) }}" alt="{{ $section2->title1 ?: trim(strip_tags($section1->content1)) }}" class="img-fluid section2-img w-full" style="height: 567px; border-radius:4px">
       @endif
     </div>
   </div>
@@ -55,7 +58,7 @@
     <div class="flex flex-col h-full overflow-hidden section3-card-anim">
         <img src="{{ asset($item->img1) }}" 
              class="w-full h-[348px] mb-4 rounded-[10px] object-cover" 
-             alt="{{ strip_tags($item->content1) }}">
+             alt="{{ trim(strip_tags($item->content1)) ?: trim(strip_tags($section1->content1)) }}">
         
         <div class="flex flex-col flex-grow">
             @if($item->title1)
@@ -71,7 +74,7 @@
             <ul class="p-0 list-none flex flex-col mt-auto space-y-2">
                 @if ($item->content2)
                 <li>
-                    <a href="{{$item->content2}}" target="_blank" class="flex items-center no-underline text-white hover:text-gray-300 transition-colors">
+                    <a href="{{ \App\Support\Enlace::web($item->content2) }}" target="_blank" rel="noopener" class="flex items-center no-underline text-white hover:text-gray-300 transition-colors">
                         <img src="/Icon1.svg" style="width: 16px !important; height: 16px !important; min-width: 16px !important; object-fit: contain !important;" class="mr-3" alt="icon"/>
                         <span class="text-[20px] font-light leading-normal break-all">{{ $item->content2 }}</span>
                     </a>
@@ -80,7 +83,7 @@
 
                 @if ($item->content3)
                 <li>
-                    <a href="https://www.instagram.com/{{$item->content3}}" target="_blank" class="flex items-center no-underline text-white hover:text-gray-300 transition-colors">
+                    <a href="{{ \App\Support\Enlace::instagram($item->content3) }}" target="_blank" rel="noopener" class="flex items-center no-underline text-white hover:text-gray-300 transition-colors">
                                               <img src="/Icon5.svg" style="width: 16px !important; height: 16px !important; min-width: 16px !important; object-fit: contain !important;" class="mr-3" alt="icon"/>
   
                         <span class="text-[20px] font-light leading-normal break-all">{{ $item->content3 }}</span>
@@ -129,7 +132,7 @@
   <div class="">
     <section class="card-carousel mb-5 carousel-anim-section" style="">
       @foreach ($section5s as $item)
-      <img src="{{ asset($item->img1) }}" alt="" class="img-fluid w-100 carousel-img" style="height: 784px">
+      <img src="{{ asset($item->img1) }}" alt="{{ trim(strip_tags($section1->content1)) }}" class="img-fluid w-100 carousel-img" style="height: 784px">
       @endforeach
     </section>
   </div>

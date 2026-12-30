@@ -5,7 +5,7 @@
     <div class="carousel-track-s5" id="track5-{{ $category->id }}">
       <div class="carousel-slide-s5">
         <a href="{{ asset($category->custom1_image) }}" data-lightbox="gallery-s5-{{ $category->id }}" data-title="{{ $category->custom1_title ?? '' }}">
-          <img src="{{ asset($category->custom1_image) }}" alt="{{ $category->custom1_title ?? 'Imagen' }}" class="object-cover" style="object-position: center {{ $category->custom1_image_position ?? 'center' }};">
+          <img src="{{ asset($category->custom1_image) }}" alt="{{ $category->custom1_title ?: $category->category_title }}" class="object-cover" style="object-position: center {{ $category->custom1_image_position ?? 'center' }};">
         </a>
       </div>
       @for($i = 1; $i <= 9; $i++)

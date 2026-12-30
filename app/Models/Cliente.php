@@ -17,11 +17,11 @@ class Cliente extends Authenticatable
     ];
 
     protected $roles = [
-        'Arquitecto/a',
-        'Diseñador de Interiores',
-        'Lighting Designer',
-        'Paisajista',
-        'Comercializador',
+        1 => 'Arquitecto/a',
+        2 => 'Diseñador de Interiores',
+        3 => 'Lighting Designer',
+        4 => 'Paisajista',
+        5 => 'Comercializador',
     ];
 
     protected $hidden = ['contrasena'];
@@ -33,7 +33,7 @@ class Cliente extends Authenticatable
 
     public function rol()
     {
-        return $this->roles[$this->rol_id];
+        return $this->roles[$this->rol_id] ?? '-';
     }
 
     public function verificarPassword($password)

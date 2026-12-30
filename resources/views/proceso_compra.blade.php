@@ -1,4 +1,6 @@
 @extends('layouts.apppage')
+@section('title', 'Proceso de compra')
+@section('noindex', '1')
 
 @section('content')
 <div id="tabs" class="mt-[68px]">

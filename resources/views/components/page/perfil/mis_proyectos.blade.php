@@ -30,7 +30,7 @@
     </div>
 
     @if($bannerProyectos->img1)
-    <img class="position-absolute object-fit-cover proyectos-banner-img"
+    <img alt="Mis proyectos" class="position-absolute object-fit-cover proyectos-banner-img"
          style="height: 408px; width: 50%; max-width: 600px; top: 0; right: 0; object-fit: cover; z-index: 1;"
          src="{{ asset($bannerProyectos->img1) }}"
          alt="">
@@ -61,7 +61,7 @@
         @foreach ($misProyectos as $item)
         <div class="col-sm-12 col-md-6 mb-4 proyecto-item">
           <a href="/proyecto/{{ $item->id }}" class="d-block text-decoration-none">
-            <img src="{{ asset($item->img1) }}" 
+            <img src="{{ asset($item->img1) }}" alt="{{ trim(strip_tags($item->content1)) }}"
                  class="img-fluid w-100 mb-2"
                  style="object-fit: cover; height: 371px; border-radius: 4px;">
             <div class="proyecto-content" style="color: #757575; text-align:left">

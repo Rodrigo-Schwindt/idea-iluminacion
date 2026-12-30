@@ -54,7 +54,7 @@
           <h4 class="comparison-product-title"></h4>
         </div>
         <div class="text-center">
-          <img class="product-image block mx-auto max-w-[356px] h-[186px] object-contain">
+          <img alt="Imagen del producto" class="product-image block mx-auto max-w-[356px] h-[186px] object-contain">
         </div>
         
         <div class="product-colors pt-[57px]">
@@ -679,7 +679,7 @@ function displayProduct(column, product) {
     
     $display.find('.product-power').text(data.power ? data.power + 'W' : '-');
     $display.find('.product-flux').text(data.flux || '-');
-    $display.find('.product-lmw').text(data.lmW || '-');
+    $display.find('.product-lmw').text(data.lmW ? (isNaN(parseFloat(data.lmW)) ? data.lmW : Math.round(parseFloat(data.lmW))) : '-');
     $display.find('.product-ugr').text(data.ugrValue || '-');
     $display.find('.product-angle').text(data.angle || '-');
     $display.find('.product-cri').text(data.criValue || '-');
@@ -717,7 +717,7 @@ function updateComparisonSection() {
                     <div class="mb-3">
                         <div class="card-image relative h-[477px]">
                             <i class="fa-solid fa-heart absolute icon-heart"></i>
-                            <img src="${imageUrl}" class="block mx-auto max-h-[400px] object-contain">
+                            <img src="${imageUrl}" alt="${String(product.name || product.code || 'Producto').replace(/"/g, '&quot;')}" class="block mx-auto max-h-[400px] object-contain">
                         </div>
                     </div>
                     <div class="mb-3">
@@ -738,7 +738,7 @@ function updateComparisonSection() {
                     <div class="">
                         <div class="card-image relative w-full h-[477px]">
                             <i class="fa-solid fa-heart absolute icon-heart"></i>
-                            <img src="${imageUrl}" class="block mx-auto max-h-[400px] object-contain">
+                            <img src="${imageUrl}" alt="${String(product.name || product.code || 'Producto').replace(/"/g, '&quot;')}" class="block mx-auto max-h-[400px] object-contain">
                         </div>
                     </div>
                 `}

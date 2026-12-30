@@ -19,7 +19,7 @@
                 @foreach($cartItems as $item)
                     <tr style="vertical-align:middle " data-cart-item-id="{{ $item->id }}">
                         <td class="w-[80px]">
-                            <img src="{{ $item->product->display_image ?: asset('img/placeholder.png') }}" 
+                            <img src="{{ $item->product->display_image ?: asset('img/placeholder.png') }}" alt="{{ $item->product->display_title }}" 
                                  class="w-[79px] h-[79px] rounded-[8px] border border-[#D9D9D9] my-[9px] object-cover">
                         </td>
                         <td class="text-black text-[16px] font-semibold">

@@ -35,7 +35,7 @@
     <div class="col-sm-12 mb-3">
       <button type="button" class="btn button-activa-modal p-0 w-100 d-block text-decoration-none proyecto position-relative" onclick="modalContent({{$nota2}}, {{$nota2->textos}})"
         data-bs-toggle="modal" data-bs-target="#ModalNota">
-        <img src="{{ asset($nota2->img1) }}" class="img-fluid w-100 nota-featured-img"
+        <img src="{{ asset($nota2->img1) }}" alt="{{ $nota2->content1 }}" class="img-fluid w-100 nota-featured-img"
           style="height: 625px; object-fit:cover; border-radius:4px">
         <div class="position-absolute text-white" style="bottom: 20px; left: 30px; text-align:left">
           <h4 style="font-size: 20px; font-weight: 600;">{{ $nota2->content1 }}</h4>
@@ -51,7 +51,7 @@
     <div class="proyecto">
       <button type="button" class="btn button-activa-modal p-0 w-100 d-block text-decoration-none" onclick="modalContent({{$item}}, {{$item->textos}})"
         data-bs-toggle="modal" data-bs-target="#ModalNota">
-        <img src="{{ asset($item->img1) }}" class="w-full mb-2 object-cover h-[371px] rounded-[4px] nota-grid-img">
+        <img src="{{ asset($item->img1) }}" alt="{{ $item->content1 }}" class="w-full mb-2 object-cover h-[371px] rounded-[4px] nota-grid-img">
         <div class="text-[#757575] text-left q">
           <h4>{{ $item->content1 }}</h4>
           <p>{{ $item->content2 }}</p>

@@ -73,7 +73,7 @@
           @foreach($products as $product)
             <tr style="vertical-align:middle">
               <td>
-                <img src="{{ $product->display_image ?: asset('img/placeholder.png') }}" class="w-[79px] h-[79px] rounded-[8px] border border-[#D9D9D9] my-[9px] object-cover">
+                <img src="{{ $product->display_image ?: asset('img/placeholder.png') }}" alt="{{ $product->display_title }}" class="w-[79px] h-[79px] rounded-[8px] border border-[#D9D9D9] my-[9px] object-cover">
               </td>
               <td class="text-black text-[16px] font-semibold p-3">{{ $product->code }}</td>
               <td class="w-[560px] text-black text-[16px] font-light p-2">{{ $product->display_title }}</td>
@@ -85,7 +85,7 @@
               </td>
               <td class="text-center">
                 <button class="px-3 py-2 btn add-to-cart-btn" style="border-radius: 20px; color: #BC6935 !important; border: 1px solid #BC6935;" type="button" data-product-id="{{ $product->id }}">
-                  <img src="{{ asset('img/Vector_compra.png') }}" class="img-fluid">
+                  <img src="{{ asset('img/Vector_compra.png') }}" alt="Comprar" class="img-fluid">
                 </button>
               </td>
             </tr>

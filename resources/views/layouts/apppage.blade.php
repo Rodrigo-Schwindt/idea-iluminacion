@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
 
 <head>
     <meta charset="utf-8">
@@ -13,7 +13,27 @@
     @endif
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title')</title>
+    @php
+        $seoTitulo = trim($__env->yieldContent('title'));
+        $seoDescripcion = trim($__env->yieldContent('description')) ?: 'Idea Iluminación: catálogo de luminarias LED, proyectos, inspiración y puntos de venta.';
+        $seoImagen = trim($__env->yieldContent('og_image'));
+        $seoTituloCompleto = $seoTitulo !== '' ? $seoTitulo . ' | Idea Iluminación' : 'Idea Iluminación';
+    @endphp
+    <title>{!! $seoTituloCompleto !!}</title>
+    <meta name="description" content="{!! $seoDescripcion !!}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    @if(!\App\Support\Seo::indexable() || trim($__env->yieldContent('noindex')) !== '')
+    <meta name="robots" content="noindex, nofollow">
+    @endif
+    <meta property="og:site_name" content="Idea Iluminación">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{!! $seoTituloCompleto !!}">
+    <meta property="og:description" content="{!! $seoDescripcion !!}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if($seoImagen !== '')
+    <meta property="og:image" content="{!! $seoImagen !!}">
+    @endif
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
         integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="

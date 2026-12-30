@@ -1,4 +1,6 @@
 @extends('layouts.apppage')
+@section('title', 'Dónde comprar')
+@section('description', 'Encontrá los puntos de venta de Idea Iluminación.')
 
 @section('content')
 <div class="zz d-flex align-items-center justify-content-center text-white donde-banner donde-fade-in" style="background-image: url({{ asset($section1->img1) }}); height:505px; background-repeat: no-repeat; background-size: cover; background-position: center;">
@@ -36,7 +38,7 @@
         </div>
       </div>
       <div class="col-sm-12 col-md-5 imagenPegada donde-feature-image-wrap donde-fade-right">
-        <img src="{{ asset($section2->img1) }}" class="w-100 donde-feature-image">
+        <img src="{{ asset($section2->img1) }}" alt="{{ ($section2->title1 ?? '') ?: 'Dónde comprar' }}" class="w-100 donde-feature-image">
       </div>
     </div>
   </div>
@@ -86,6 +88,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
+  .mapa-claro { filter: grayscale(1) brightness(1.06) contrast(0.92); }
   @keyframes donde-fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -608,10 +611,10 @@
         const center = [-34.603722, -58.381592];
         map = L.map('map').setView(center, 12);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            subdomains: 'abcd',
-            maxZoom: 20
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+            className: 'mapa-claro',
+            maxZoom: 19
         }).addTo(map);
 
         addMarkers(ALL_LOCALES);

@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Quiénes somos')
 @section('content')
 <div class="relative quienes-hero-section" style="background-color: #D9D9D9;">
   <div class="flex justify-between justify-beetwen px-[26px] mx-auto hero-outer-container quienes-hero-outer" style="height:505px">
@@ -17,7 +18,7 @@ line-height: normal; ">
     </div>
 
     <div class="imagenPegada hero-img-anim">
-      <img src="{{ asset($section1->img1) }}" alt=""
+      <img src="{{ asset($section1->img1) }}" alt="Quiénes somos Idea Iluminación"
         style="width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-crop-x, 40%) center; display: block;">
     </div>
   </div>
@@ -41,7 +42,7 @@ line-height: normal; ">
 </div>
 <div class="flex  px-[26px] mx-auto py-[63px] gap-[87px] quienes-section3">
   <div class="w-full md:w-1/2">
-    <img src="{{ asset($section3->img1) }}" class="max-w-full w-full h-full rounded-[3px] quienes-section3-img" style="object-fit: cover">
+    <img src="{{ asset($section3->img1) }}" alt="Idea Iluminación" class="max-w-full w-full h-full rounded-[3px] quienes-section3-img" style="object-fit: cover">
   </div>
   <div class="w-full md:w-1/2">
     <div class="mx-auto quienes-section3-content" >
@@ -90,7 +91,7 @@ line-height: normal; ">
       {!! $section5->content1 !!}
     </div>
     <div class="w-full md:w-1/2">
-      <img src="{{ asset($section5->img1) }}" class="w-full max-w-full h-auto quienes-section5-img" style="max-height: 370px; object-fit: cover;">
+      <img src="{{ asset($section5->img1) }}" alt="Idea Iluminación" class="w-full max-w-full h-auto quienes-section5-img" style="max-height: 370px; object-fit: cover;">
     </div>
   </div>
 </div>
@@ -115,7 +116,7 @@ line-height: normal; ">
         @foreach ($premiosSection1 as $item)
         <div class="premio-slide">
           <div class="premio-logo-wrap">
-            <img src="{{ asset($item->img1) }}" alt="" class="premio-logo">
+            <img src="{{ asset($item->img1) }}" alt="{{ $item->title1 ?: 'Premio' }}" class="premio-logo">
           </div>
           @if($item->title1)
             <h3 class="premio-title">{{ $item->title1 }}</h3>
@@ -131,7 +132,7 @@ line-height: normal; ">
         @foreach ($premiosSection2 as $item)
         <div class="premio-slide">
           <div class="premio-logo-wrap">
-            <img src="{{ asset($item->img1) }}" alt="" class="premio-logo">
+            <img src="{{ asset($item->img1) }}" alt="{{ $item->title1 ?: 'Premio' }}" class="premio-logo">
           </div>
           @if($item->title1)
             <h3 class="premio-title">{{ $item->title1 }}</h3>

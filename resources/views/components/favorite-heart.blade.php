@@ -30,7 +30,7 @@
             <img src="{{ $siteLogo ? asset($siteLogo) : asset('img/3a7a700cd6b2f213a810aa0b5405f76119e8049f.png') }}" alt="logo" class="brightness-0 h-auto max-h-[60px] w-[71px] object-contain">
         </div>
         <span onclick="closeLoginModal()" class="btn position-absolute" style="top: 10px; right:10px; cursor:pointer;">
-            <img src="{{ asset('img/1686ca1b9013aa2f9daa9a36c5c331d2b089b244.png') }}" class="img-fluid mx-auto d-block" style="width: 22px; height:23px">
+            <img alt="Favoritos" src="{{ asset('img/1686ca1b9013aa2f9daa9a36c5c331d2b089b244.png') }}" class="img-fluid mx-auto d-block" style="width: 22px; height:23px">
         </span>
         <h3 class="mb-3 text-black text-center text-[22px] font-semibold leading-normal">Iniciar sesión</h3>
         <div class="position-relative mb-3" style="border-bottom: 1px solid #222 !important; width: 100%; margin: auto;">

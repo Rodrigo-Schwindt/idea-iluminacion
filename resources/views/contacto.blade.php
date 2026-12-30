@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Contacto')
 @section('content')
 
 <div class="position-relative contacto-hero-wrap" style="background: linear-gradient(90deg, #D9D9D9 0%, #C5C5C5 100%);">
@@ -15,7 +16,7 @@
       </style>
     </div>
     <div class="col-sm-12 col-md-5 imagenPegada h-full contacto-hero-image-wrap contacto-fade-right">
-      <img class="object-fit-cover img-fluid w-100 contacto-hero-image" src="{{ asset($section1->img1) }}" alt="">
+      <img class="object-fit-cover img-fluid w-100 contacto-hero-image" src="{{ asset($section1->img1) }}" alt="Contacto Idea Iluminación">
     </div>
   </div>
 </div>
@@ -209,7 +210,7 @@
             </div>
         </div>
         <div class="w-full md:w-[696px] min-[1224px]:flex-1 max-[750px]:pt-[40px] h-[463px] md:h-auto md:pr-[80px] min-[1224px]:pr-0 contacto-fade-right contacto-info-image-wrap">
-            <img src="{{ asset($section2->img1) }}" class="w-full h-[463px] object-cover contacto-info-image">
+            <img src="{{ asset($section2->img1) }}" alt="Contacto Idea Iluminación" class="w-full h-[463px] object-cover contacto-info-image">
         </div>
     </div>
 </div>
@@ -237,7 +238,7 @@
             </div>
         </div>
         <div class="w-[514px] md:w-1/3 relative contacto-fade-right contacto-bottom-image-wrap">
-            <img src="{{ asset($section3->img1) }}" 
+            <img src="{{ asset($section3->img1) }}" alt="Idea Iluminación"
                  class="max-w-none h-64 md:h-full object-contain relative md:left-[10px] md:-top-[20px] contacto-bottom-image">
         </div>
     </div>

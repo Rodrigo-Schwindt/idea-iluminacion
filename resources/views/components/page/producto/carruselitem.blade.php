@@ -435,7 +435,9 @@
             return /k$/i.test(normalized) ? normalized : normalized + 'K';
         }
         if (key === 'lmW') {
-            return /lm\/w/i.test(normalized) ? normalized : normalized + ' lm/W';
+            const eficiencia = parseFloat(normalized.replace(',', '.'));
+            const redondeado = /^-?[\d.,]+$/.test(normalized) && !isNaN(eficiencia) ? String(Math.round(eficiencia)) : normalized;
+            return /lm\/w/i.test(redondeado) ? redondeado : redondeado + ' lm/W';
         }
         if (key === 'angle' && /^-?[\d.,]+$/.test(normalized)) {
             return normalized + '\u00B0';

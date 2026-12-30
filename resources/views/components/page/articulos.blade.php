@@ -129,7 +129,7 @@
           <td class="py-3 px-2">{{ isset($data['flux']) ? number_format($data['flux']) . ' lm' : 'N/A' }}</td>
           <td class="py-3 px-2">{{ $data['criValue'] ?? 'N/A' }}</td>
           <td class="py-3 px-2">{{ isset($data['power']) ? $data['power'] . ' W' : 'N/A' }}</td>
-          <td class="py-3 px-2">{{ isset($data['lmW']) ? $data['lmW'] . ' lm/W' : 'N/A' }}</td>
+          <td class="py-3 px-2">{{ isset($data['lmW']) ? (is_numeric($data['lmW']) ? round((float) $data['lmW']) : $data['lmW']) . ' lm/W' : 'N/A' }}</td>
           <td class="py-3 px-2">{{ $data['dimensions'] ?? 'N/A' }}</td>
           <td class="py-3 px-2">{{ isset($data['ipValue']) ? 'IP' . $data['ipValue'] : 'N/A' }}</td>
           <td class="py-3 px-2">{{ $data['color'] ?? 'N/A' }}</td>

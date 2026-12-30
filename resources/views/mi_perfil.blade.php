@@ -1,4 +1,6 @@
 @extends('layouts.apppage')
+@section('title', 'Mi perfil')
+@section('noindex', '1')
 @section('content')
 <div id="banner-perfil" class="relative h-[505px] bg-[#D9D9D9] banner-visible">
   <div class="flex flex-wrap px-[26px] mx-auto pl-[73px] pt-16 perfil-banner-inner h-full">
@@ -20,7 +22,7 @@
       <img 
         class="object-cover w-full h-full" 
         src="{{ asset($section->img1) }}" 
-        alt="{{ $section->title1 ?? '' }}"
+        alt="{{ ($section->title1 ?? '') ?: 'Mi perfil' }}"
       >
     </div>
 

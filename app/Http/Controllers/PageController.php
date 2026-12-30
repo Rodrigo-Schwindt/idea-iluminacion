@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\FuenteFicha;
 use App\Support\ImagenFicha;
 use App\Models\Local;
 use App\Models\Cliente;
@@ -16,7 +17,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 
 class PageController extends Controller
@@ -2191,7 +2191,7 @@ public function fichaTecnica($id)
             ->get();
     }
 
-    $mainImage = ImagenFicha::preparar($this->getFichaTecnicaMainImage($product, $parentProduct), 320, 240);
+    $mainImage = ImagenFicha::preparar($this->getFichaTecnicaMainImage($product, $parentProduct), 327, 293);
 
     $fuentesDeDatos = collect([$parentProduct])
         ->when($product->id !== $parentProduct->id, fn ($fuentes) => $fuentes->push($product))
@@ -2226,7 +2226,7 @@ public function fichaTecnica($id)
     $twoDImageUrl = isset($parentData['twoDImage']['fullpath'])
         ? $pimcoreBaseUrl . $parentData['twoDImage']['fullpath']
         : null;
-    $twoDImage = ImagenFicha::preparar($twoDImageUrl, 340, 150);
+    $twoDImage = ImagenFicha::preparar($twoDImageUrl, 363, 173);
 
     $aditionalLDPUrl = isset($parentData['aditionalLDP']['fullpath'])
         ? $pimcoreBaseUrl . $parentData['aditionalLDP']['fullpath']
@@ -2250,13 +2250,14 @@ public function fichaTecnica($id)
 
     $tecnica = [
         'CRI' => $parentData['criValue'] ?? '',
-        "INDICE DE PROTECCI\xC3\x93N" => $parentData['ipValue'] ?? '',
-        "RESISTENCIA AL IMPACTO MEC\xC3\x81NICO" => $parentData['ikValue'] ?? '',
+        'IP' => $parentData['ipValue'] ?? '',
+        'IK' => $parentData['ikValue'] ?? '',
         'CLASE' => $parentData['classValue'] ?? '',
         "TENSI\xC3\x93N" => $parentData['voltage'] ?? '',
         'UGR' => $parentData['ugrValue'] ?? '',
         'SDCM' => $parentData['sdcmValue'] ?? '',
         'R9' => $parentData['r9Value'] ?? '',
+        'LED' => $parentData['Tech'] ?? '',
     ];
 
 $general = [
@@ -2267,64 +2268,48 @@ $general = [
         'CUT OUT' => $parentData['cutOut'] ?? '',
         'PESO (KG)' => $parentData['weight'] ?? '',
         "REGULACI\xC3\x93N" => $parentData['control'] ?? '',
-        'COLOR' => $parentData['color'] ?? '',
+        'COLOR' => $children->map(fn ($hijo) => trim((string) ($hijo->pimcore_data['color'] ?? '')))->filter($tieneDato)->unique()->implode(' - ')
+            ?: str_replace(' / ', ' - ', (string) ($parentData['color'] ?? '')),
     ];
 
     $description = $parentData['texLDP'] ?? '';
 
-    $surfaceIcon = ImagenFicha::preparar($surfaceIconUrl, 30, 30);
-    $lightDiagram = ImagenFicha::preparar($lightDiagramUrl, 30, 30);
-    $logo = ImagenFicha::logoNegro(public_path('img/3a7a700cd6b2f213a810aa0b5405f76119e8049f.png'), 96, 14);
+    $logo = ImagenFicha::logoNegro(public_path('img/3a7a700cd6b2f213a810aa0b5405f76119e8049f.png'), 141, 18);
 
     $titulo = mb_strtoupper((string) ($familyName ?: $parentName));
-    $subtitulo = mb_strtoupper((string) $parentName);
+    $subtitulo = trim((string) $parentName);
 
-    if ($titulo !== '' && str_starts_with($subtitulo, $titulo . ' ')) {
-        $subtitulo = trim(mb_substr($subtitulo, mb_strlen($titulo)));
-    } elseif ($subtitulo === $titulo) {
+    if (mb_strtoupper($subtitulo) === $titulo) {
         $subtitulo = '';
     }
 
-    $tech = strtoupper((string) ($parentData['Tech'] ?? ''));
-    preg_match('/\b(COB|SMD|DOB)\b/', $tech, $tipoLed);
-    $ip = trim(explode('/', (string) ($parentData['ipValue'] ?? ''))[0]);
-
     $iconos = collect([
-        $ip !== '' ? ['texto' => 'IP' . $ip] : null,
-        $tech !== '' ? ['texto' => $tipoLed[1] ?? $tech] : null,
-        $lightDiagram ? ['imagen' => $lightDiagram] : null,
-        $surfaceIcon ? ['imagen' => $surfaceIcon] : null,
+        ImagenFicha::preparar($surfaceIconUrl, 20, 20),
+        ImagenFicha::preparar($lightDiagramUrl, 20, 20),
     ])->filter()->values();
 
     $primeraImagen = fn ($galeria) => collect($galeria ?? [])->pluck('image.fullpath')->filter()->first();
+    $imagenesPreparadas = [];
+    $prepararGrafico = function (?string $ruta, int $ancho, int $alto) use (&$imagenesPreparadas, $pimcoreBaseUrl) {
+        if (!$ruta) {
+            return null;
+        }
 
-    $fotometrias = ($children->isNotEmpty() ? $children : collect([$product]))
-        ->map(function ($articulo) use ($primeraImagen, $pimcoreBaseUrl) {
+        return $imagenesPreparadas[$ruta] ??= ImagenFicha::preparar($pimcoreBaseUrl . $ruta, $ancho, $alto);
+    };
+
+    $graficos = ($children->isNotEmpty() ? $children : collect([$product]))
+        ->map(function ($articulo) use ($primeraImagen, $prepararGrafico) {
             $datos = $articulo->pimcore_data ?? [];
-            $lux = $primeraImagen($datos['luxToDistanceGallery'] ?? null);
-            $flux = $primeraImagen($datos['fluxGallery'] ?? null);
 
             return [
-                'clave' => $lux . '|' . $flux,
-                'kelvin' => trim((string) ($datos['colorK'] ?? '')),
-                'lux' => $lux ? $pimcoreBaseUrl . $lux : null,
-                'flux' => $flux ? $pimcoreBaseUrl . $flux : null,
+                'codigo' => $datos['code'] ?? $articulo->code ?? '',
+                'angulo' => trim((string) ($datos['angle'] ?? '')),
+                'lux' => $prepararGrafico($primeraImagen($datos['luxToDistanceGallery'] ?? null), 197, 167),
+                'curva' => $prepararGrafico($primeraImagen($datos['fluxGallery'] ?? null), 197, 160),
             ];
         })
-        ->filter(fn ($fila) => $fila['lux'] || $fila['flux'])
-        ->groupBy('clave')
-        ->map(function ($grupo) {
-            $kelvins = $grupo->pluck('kelvin')->filter()->unique()
-                ->map(fn ($k) => preg_replace('/\s*K$/i', '', $k) . 'k')
-                ->implode(' / ');
-
-            return [
-                'kelvin' => $kelvins,
-                'lux' => ImagenFicha::preparar($grupo->first()['lux'], 165, 215),
-                'flux' => ImagenFicha::preparar($grupo->first()['flux'], 165, 215),
-            ];
-        })
-        ->filter(fn ($bloque) => $bloque['lux'] || $bloque['flux'])
+        ->filter(fn ($grafico) => $grafico['lux'] || $grafico['curva'])
         ->values();
 
     $accesorios = collect($parentData['accesories'] ?? [])
@@ -2334,23 +2319,22 @@ $general = [
             return [
                 'codigo' => $accesorio['code'] ?? $accesorio['parent']['code'] ?? '',
                 'nombre' => $accesorio['parent']['name'] ?? $accesorio['name'] ?? '',
-                'imagen' => $imagen ? ImagenFicha::preparar($pimcoreBaseUrl . $imagen, 200, 170) : null,
+                'imagen' => $imagen ? ImagenFicha::preparar($pimcoreBaseUrl . $imagen, 213, 175) : null,
             ];
         })
         ->filter(fn ($accesorio) => $accesorio['codigo'] !== '' || $accesorio['nombre'] !== '')
         ->unique(fn ($accesorio) => $accesorio['codigo'].'|'.$accesorio['nombre'])
         ->values();
 
-    $pdf = Pdf::loadView('pdf.ficha-tecnica', compact(
-        'product',
-        'parentProduct',
+    $pdf = app('dompdf.wrapper');
+    $usaPoppins = FuenteFicha::registrar($pdf->getDomPDF());
+
+    $pdf->loadView('pdf.ficha-tecnica', compact(
         'familyName',
         'parentName',
         'children',
         'mainImage',
         'twoDImage',
-        'lightDiagram',
-        'surfaceIcon',
         'tecnica',
         'general',
         'description',
@@ -2359,17 +2343,18 @@ $general = [
         'titulo',
         'subtitulo',
         'iconos',
-        'fotometrias'
+        'graficos',
+        'usaPoppins'
     ));
 
-    $pdf->setPaper('a4', 'portrait');
+    $pdf->setPaper('letter', 'portrait');
     $pdf->render();
 
-    $pdf->getDomPDF()->getCanvas()->page_script(function (int $pagina, int $total, $canvas, $metricas) {
-        $fuente = $metricas->getFont('Helvetica');
-        $texto = "P\xC3\xA1g. {$pagina} / {$total}";
-        $ancho = $metricas->getTextWidth($texto, $fuente, 5.25);
-        $canvas->text($canvas->get_width() - 34 - $ancho, $canvas->get_height() - 42, $texto, $fuente, 5.25, [0, 0, 0]);
+    $pdf->getDomPDF()->getCanvas()->page_script(function (int $pagina, int $total, $canvas, $metricas) use ($usaPoppins) {
+        $fuente = $metricas->getFont($usaPoppins ? 'Poppins' : 'Helvetica');
+        $texto = "P\xC3\xA1g. {$pagina}/{$total}";
+        $ancho = $metricas->getTextWidth($texto, $fuente, 5.74);
+        $canvas->text(578.7 - $ancho, 765.3, $texto, $fuente, 5.74, [0, 0, 0]);
     });
 
     $nombreArchivo = trim(preg_replace('/\s+/u', ' ', preg_replace('#[\\/:*?"<>|]+#u', ' ', (string) ($parentName ?: $familyName ?: 'producto'))));

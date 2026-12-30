@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Proyectos')
 @section('content')
 
 <div class="position-relative" style="background-color: #D9D9D9;">
@@ -11,7 +12,7 @@
     </div>
  
     <div class="imagenPegada hero-img-anim">
-      <img src="{{ asset($proyecto->img1) }}" alt=""
+      <img src="{{ asset($proyecto->img1) }}" alt="Proyectos Idea Iluminación"
         style="width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-crop-x, 40%) center; display: block;">
     </div>
   </div>
@@ -83,7 +84,7 @@
     @foreach ($proyectoDestacados as $item)
     <div class="col-sm-12 mb-3 proyecto-featured-anim">
       <a href="/proyecto/{{$item->id}}" class="d-block text-decoration-none text-color-gray-3 proyecto">
-        <img src="{{ asset($item->img1) }}" class="img-fluid w-100 proyecto-featured-img"
+        <img src="{{ asset($item->img1) }}" alt="{{ trim(strip_tags($item->content1)) }}" class="img-fluid w-100 proyecto-featured-img"
           style="height: 470px; object-fit:cover; border-radius:4px">
         <div class="mt-3">
           <div id="content" style="color: #757575; text-align:left " class="q">{!! $item->content1 !!}</div>
@@ -113,7 +114,7 @@ line-height: normal;
     @forelse ($proyectos as $item)
         <div class="proyecto proyecto-anim">
             <a href="/proyecto/{{$item->id}}" class="d-block text-decoration-none">
-                <img src="{{ asset($item->img1) }}" alt="{{ $item->title1 }}" class="w-full mb-2 object-cover h-[371px] rounded-[4px] proyecto-grid-img">
+                <img src="{{ asset($item->img1) }}" alt="{{ $item->title1 ?: trim(strip_tags($item->content1)) }}" class="w-full mb-2 object-cover h-[371px] rounded-[4px] proyecto-grid-img">
                 <div class="text-[#757575] text-[20px] font-semibold q">
                     {!! $item->content1 !!}
         <style>

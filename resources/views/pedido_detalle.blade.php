@@ -1,4 +1,6 @@
 @extends('layouts.apppage')
+@section('title', 'Detalle del pedido')
+@section('noindex', '1')
 
 @section('content')
 <div class="max-w-[1224px] mx-auto my-5">
@@ -80,7 +82,7 @@
               <tr>
                 <td>
                   @if($item->product_image)
-                    <img src="{{ $item->product_image }}" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
+                    <img src="{{ $item->product_image }}" alt="{{ $item->product_name ?? 'Producto' }}" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
                   @else
                     <div class="bg-light d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
                       <i class="fas fa-image text-muted"></i>

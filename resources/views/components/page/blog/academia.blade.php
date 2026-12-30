@@ -25,7 +25,7 @@
 <div class="px-[26px] mx-auto academia-content-wrap"> 
   <div class="my-[65px] flex gap-[50px] flex-col md:flex-row md:h-[483px] academia-feature-row"> 
     <div class="w-full md:w-[860px] min-[1224px]:w-[1200px] h-full">
-      <img src="{{ asset($academia2->img1) }}" alt="" class="w-[860px] min-[1224px]:w-[1200px] rounded-[10px] h-full object-cover academia-feature-img">
+      <img src="{{ asset($academia2->img1) }}" alt="Academia Idea Iluminación" class="w-[860px] min-[1224px]:w-[1200px] rounded-[10px] h-full object-cover academia-feature-img">
     </div> 
     <div class="flex  md:py-0"> 
       <div class="mx-auto pt-[79px] max-[1000px]:pt-[0px] ">
@@ -55,7 +55,7 @@
                 onclick="modalContent({{$item}})" 
                 data-bs-toggle="modal"
                 data-bs-target="#ModalNota">
-          <img src="{{ asset($item->img1) }}" class="w-full h-[370px] object-cover mb-4 rounded-[6px] academia-nota-img">
+          <img src="{{ asset($item->img1) }}" alt="{{ $item->content1 }}" class="w-full h-[370px] object-cover mb-4 rounded-[6px] academia-nota-img">
           <div class="text-[#757575]">
             <h6 class="text-lg font-medium">{{ $item->content1 }}</h6>
           </div>

@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Solicitá tu cuenta profesional')
 @section('content')
 
 <div class="relative bg-[#EFEFEF] cta-banner-wrap">
@@ -12,7 +13,7 @@
       </div>
     </div>
     <div class="w-full md:w-[41.7%] imagenPegada cta-banner-img-col">
-      <img class="object-cover w-full h-full" src="{{ asset($section1->img1) }}" alt="">
+      <img class="object-cover w-full h-full" src="{{ asset($section1->img1) }}" alt="Cuenta profesional Idea Iluminación">
     </div>
   </div>
 </div>

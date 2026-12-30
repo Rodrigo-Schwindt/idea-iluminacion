@@ -82,7 +82,7 @@
             @endphp
             <tr style="vertical-align:middle">
               <td class="w-[80px] min-w-[80px]">
-                <img src="{{ $product->display_image ?: asset('img/placeholder.png') }}" class="w-[79px] h-[79px] min-w-[79px] rounded-[8px] border border-[#D9D9D9] my-[9px] object-cover" style="flex-shrink:0;">
+                <img src="{{ $product->display_image ?: asset('img/placeholder.png') }}" alt="{{ $product->display_title }}" class="w-[79px] h-[79px] min-w-[79px] rounded-[8px] border border-[#D9D9D9] my-[9px] object-cover" style="flex-shrink:0;">
               </td>
               <td class="text-black text-[16px] font-semibold p-2">{{ $product->code }}</td>
               <td class="text-black text-[16px] font-light p-1">{{ $product->display_title }}</td>

@@ -1,4 +1,5 @@
 @extends('layouts.apppage')
+@section('title', 'Inspiración')
 
 @section('content')
 <div class="px-[26px] mx-auto  mt-5 mb-3 inspiracion-filter-wrapper">

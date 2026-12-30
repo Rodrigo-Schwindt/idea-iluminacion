@@ -17,7 +17,7 @@
     <div class="{{ $imgClass3 ?? 'h-[500px] w-full max-[1199px]:h-[300px]'}} s11-img-col">
         <a href="{{ asset($category->custom3_image) }}" data-lightbox="gallery-s11-{{ $category->id }}" data-title="{{ $category->custom3_title ?? '' }}" style="display:block;width:100%;height:100%;">
             <img src="{{ asset($category->custom3_image) }}"
-                 alt="{{ $category->custom3_title }}"
+                 alt="{{ $category->custom3_title ?: $category->category_title }}"
                  class="object-cover w-full h-full"
                  style="object-position: center {{ $category->custom3_image_position ?? 'center' }};">
         </a>

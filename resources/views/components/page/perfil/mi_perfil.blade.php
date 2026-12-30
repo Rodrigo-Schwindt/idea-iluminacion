@@ -36,12 +36,12 @@ line-height: normal;
     <div class="row">
       <div class="col-sm-12 col-md-6 mb-5 proyecto" style="cursor:pointer;" role="button" tabindex="0" onclick="cambiarTab('tabs-2')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); cambiarTab('tabs-2'); }">
         @if (count($misProyectos))
-          <img src="{{ asset($misProyectos[0]->img1) }}" style="height: 370px; border-radius: 10px; "
+          <img src="{{ asset($misProyectos[0]->img1) }}" alt="Mis proyectos" style="height: 370px; border-radius: 10px; "
             class="img-fluid w-100">
           <div id="content" class="tituloProyecto" style="display: flex; align-items:center; color: #757575; margin-top: 10px;">{!!
             $misProyectos[0]->content1 !!}</div>
         @elseif($section2->img1)
-          <img src="{{ asset($section2->img1) }}" style="height: 370px; border-radius: 10px; object-fit: cover;"
+          <img src="{{ asset($section2->img1) }}" alt="Mis proyectos" style="height: 370px; border-radius: 10px; object-fit: cover;"
             class="img-fluid w-100">
         @endif
       </div>
@@ -135,7 +135,7 @@ line-height: normal;
       <div class="col-sm-12 col-md-6">
         <button type="button" class="mi-perfil-folder-contain w-100 border-0 p-0 text-start" onclick="cambiarTab('tabs-4')" aria-label="Ver mis tableros">
           <div class="mi-perfil-folder-cell w-100 h-100">
-            <img src="{{ asset($section3->img1) }}" class="img-fluid w-100 h-100">
+            <img src="{{ asset($section3->img1) }}" alt="Idea Iluminación" class="img-fluid w-100 h-100">
           </div>
         </button>
       </div>
@@ -162,7 +162,7 @@ line-height: normal;
       </div>
     </div>
     <div class="col-sm-12 col-md-5 p-0 imagenPegada mi-perfil-bottom-img" style="overflow: hidden">
-      <img src="{{ asset($section4->img1) }}" style="height: 361px" class="w-100 img-fluid">
+      <img src="{{ asset($section4->img1) }}" alt="Idea Iluminación" style="height: 361px" class="w-100 img-fluid">
     </div>
   </div>
 </div>

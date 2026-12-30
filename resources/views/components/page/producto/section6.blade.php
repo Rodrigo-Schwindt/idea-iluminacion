@@ -28,7 +28,7 @@
    data-title="{{ $category->custom2_title }}" 
    style="display:block;width:100%;height:100%;">
     <img src="{{ asset($category->custom2_image) }}"
-         alt="{{ $category->custom2_title }}"
+         alt="{{ $category->custom2_title ?: $category->category_title }}"
          class="object-cover w-full h-full"
          style="object-position: center {{ $category->custom2_image_position ?? 'center' }};">
 </a>
